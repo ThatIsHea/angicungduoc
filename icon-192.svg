@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" fill="none">
+  <defs>
+    <linearGradient id="bgGrad192" x1="0" y1="0" x2="192" y2="192" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ff6c47"/>
+      <stop offset="100%" stop-color="#d93814"/>
+    </linearGradient>
+    <radialGradient id="glow192" cx="50%" cy="30%" r="60%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="192" height="192" rx="44" fill="url(#bgGrad192)"/>
+  <rect width="192" height="192" rx="44" fill="url(#glow192)"/>
+  <!-- Bát ăn & đũa cách điệu tối giản -->
+  <path d="M52 104C52 128.301 71.6995 148 96 148C120.301 148 140 128.301 140 104H52Z" fill="#ffffff"/>
+  <rect x="74" y="152" width="44" height="8" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+  <path d="M56 76L138 56" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>
+  <path d="M56 88L138 78" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="96" cy="44" r="6" fill="#fde047"/>
+</svg>

@@ -1,0 +1,27 @@
+{
+  "name": "ăn gì cũng được",
+  "short_name": "ăn gì cũng được",
+  "description": "Cỗ máy chọn món ngẫu nhiên và luật 5-2-1 giải cứu hội chứng khó chọn món ăn.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#09090b",
+  "theme_color": "#0d0d11",
+  "lang": "vi",
+  "categories": ["food", "lifestyle", "utilities"],
+  "icons": [
+    {
+      "src": "./icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

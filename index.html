@@ -1,0 +1,2582 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>ăn gì cũng được — giải cứu hội chứng khó chọn món</title>
+
+    <!-- Cấu hình PWA & Tương thích iOS Safari (iPhone / iPad) -->
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#0d0d11">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="ăn gì cũng được">
+    <meta name="format-detection" content="telephone=no">
+    <link rel="apple-touch-icon" sizes="180x180" href="./icon-192.svg">
+    <link rel="icon" type="image/svg+xml" href="./icon-192.svg">
+
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Google Fonts Aesthetic: Bricolage Grotesque & Be Vietnam Pro -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&display=swap" rel="stylesheet">
+    <!-- Tải Canvas Confetti cho hiệu ứng pháo giấy -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Tải Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Be Vietnam Pro"', 'sans-serif'],
+                        display: ['"Bricolage Grotesque"', '"Be Vietnam Pro"', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#fff5f2',
+                            100: '#ffe6df',
+                            200: '#ffd0c2',
+                            300: '#ffae96',
+                            400: '#ff7d59',
+                            500: '#ff5e3a',
+                            600: '#e8431e',
+                            700: '#c33313',
+                        },
+                        machine: {
+                            bg: '#09090b',
+                            chassis: '#151519',
+                            panel: '#1d1d23',
+                            screen: '#07080b',
+                            border: '#2c2c35'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --sat: env(safe-area-inset-top, 0px);
+            --sab: env(safe-area-inset-bottom, 0px);
+            --sal: env(safe-area-inset-left, 0px);
+            --sar: env(safe-area-inset-right, 0px);
+        }
+
+        html {
+            background-color: #09090b;
+            overscroll-behavior-y: none;
+        }
+
+        body {
+            background-color: #09090b;
+            background-image: radial-gradient(circle at 50% 0%, #1c1822 0%, #09090b 65%);
+            color: #f4f4f5;
+            letter-spacing: -0.02em;
+            font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+            -webkit-tap-highlight-color: transparent;
+            padding-left: var(--sal);
+            padding-right: var(--sar);
+        }
+
+        /* Hỗ trợ Safe Area cho tai thỏ / Dynamic Island và thanh Home Indicator trên iPhone */
+        .pwa-header-safe {
+            padding-top: calc(0.625rem + var(--sat));
+        }
+
+        .pwa-footer-safe {
+            padding-bottom: calc(1rem + var(--sab));
+        }
+
+        .pwa-toast-safe {
+            top: calc(1rem + var(--sat));
+        }
+
+        /* Thu hẹp khoảng cách chữ (tight tracking) phong cách aesthetic hiện đại */
+        .font-display, h1, h2, h3 {
+            letter-spacing: -0.04em;
+        }
+
+        .brand-wordmark {
+            letter-spacing: -0.055em;
+        }
+
+        /* Ẩn thanh cuộn nhưng vẫn cuộn mượt cho thanh filter */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Vỏ máy vật lý Dark Mode 3D */
+        .machine-chassis {
+            background: linear-gradient(165deg, #1d1d24 0%, #121216 100%);
+            box-shadow:
+                0 28px 60px -15px rgba(0, 0, 0, 0.85),
+                inset 0 1px 1px rgba(255, 255, 255, 0.1),
+                inset 0 -2px 6px rgba(0, 0, 0, 0.65);
+        }
+
+        /* Ốc vít kim loại ở 4 góc máy */
+        .screw-head {
+            width: 11px;
+            height: 11px;
+            border-radius: 9999px;
+            background: radial-gradient(circle at 30% 30%, #4b4b57, #1c1c22);
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.9), 0 1px 0 rgba(255,255,255,0.08);
+            position: relative;
+        }
+        .screw-head::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 2px;
+            right: 2px;
+            height: 1.5px;
+            background: #111115;
+            transform: translateY(-50%) rotate(-35deg);
+        }
+
+        /* Màn hình kính lõm của máy Slot */
+        .slot-window {
+            background: radial-gradient(circle at 50% 50%, #13151f 0%, #07080c 100%);
+            box-shadow:
+                inset 0 12px 28px rgba(0, 0, 0, 0.92),
+                inset 0 -12px 28px rgba(0, 0, 0, 0.92),
+                0 1px 0 rgba(255, 255, 255, 0.06);
+        }
+
+        /* Hiệu ứng vệt sáng kính trên màn hình */
+        .screen-glass-glare {
+            background: linear-gradient(125deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.01) 35%, transparent 36%);
+        }
+
+        /* Nút bấm cơ học nổi 3D */
+        .tactile-btn-primary {
+            background: linear-gradient(180deg, #ff6c47 0%, #e5431d 100%);
+            box-shadow:
+                0 6px 0 #992409,
+                0 12px 24px rgba(255, 94, 58, 0.35),
+                inset 0 1px 1px rgba(255, 255, 255, 0.35);
+            transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+        }
+        .tactile-btn-primary:active:not(:disabled) {
+            transform: translateY(5px);
+            box-shadow:
+                0 1px 0 #992409,
+                0 4px 10px rgba(255, 94, 58, 0.25),
+                inset 0 1px 1px rgba(255, 255, 255, 0.2);
+        }
+
+        .tactile-key {
+            box-shadow: 0 3px 0 #09090c, inset 0 1px 0 rgba(255,255,255,0.07);
+            transition: transform 0.08s ease, box-shadow 0.08s ease;
+        }
+        .tactile-key:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #09090c;
+        }
+
+        /* Hiệu ứng chia bài & lật thẻ cho Luật 5-2-1 */
+        @keyframes cardDealIn {
+            0% {
+                opacity: 0;
+                transform: translateY(18px) scale(0.94);
+            }
+            65% {
+                opacity: 1;
+                transform: translateY(-2px) scale(1.01);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .card-deal-in {
+            opacity: 0;
+            animation: cardDealIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .roulette-highlight {
+            border-color: #ff5e3a !important;
+            background-color: rgba(255, 94, 58, 0.22) !important;
+            box-shadow: 0 0 24px rgba(255, 94, 58, 0.45), inset 0 0 12px rgba(255, 94, 58, 0.2);
+            transform: scale(1.02);
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(255, 94, 58, 0.45), inset 0 0 24px rgba(255, 94, 58, 0.15); }
+            50% { box-shadow: 0 0 0 10px rgba(255, 94, 58, 0), inset 0 0 32px rgba(255, 94, 58, 0.25); }
+        }
+
+        .winner-glow {
+            animation: pulseGlow 1.6s infinite;
+            border-color: #ff5e3a !important;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.88); opacity: 0; }
+            70% { transform: scale(1.03); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .animate-pop-in {
+            animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .spinning-blur {
+            filter: blur(0.8px);
+            transform: scale(0.97);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-brand-500/30 selection:text-brand-200">
+
+    <!-- Thông báo nổi (Toast thay thế alert, tự căn dưới tai thỏ/Dynamic Island) -->
+    <div id="toast-container" class="pwa-toast-safe fixed left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none w-[92%] max-w-md"></div>
+
+    <!-- Header tối ưu cho cả Mobile (2 tầng gọn gàng, không tràn) và Desktop + iPhone Notch/Dynamic Island -->
+    <header class="pwa-header-safe sticky top-0 z-30 bg-[#0d0d11]/95 backdrop-blur-md border-b border-zinc-800/90 px-3 sm:px-4 pb-2.5">
+        <div class="max-w-3xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <!-- Hàng 1 trên Mobile: Logo + Trạng thái mạng/PWA + Công tắc âm thanh -->
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 shrink-0">
+                    <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-brand-500 to-orange-600 flex items-center justify-center text-white shadow-lg shadow-brand-500/20 border border-brand-400/30">
+                        <i data-lucide="utensils" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <h1 class="brand-wordmark font-display font-extrabold text-base sm:text-xl text-white leading-none lowercase">ăn gì cũng được</h1>
+                            <span id="offline-pill" class="hidden items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/30 text-amber-400 text-[10px] font-bold">
+                                <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                                <span>Offline</span>
+                            </span>
+                        </div>
+                        <p class="hidden md:block text-[11px] text-zinc-500 font-medium mt-0.5">chọn món nhanh gọn ✨</p>
+                    </div>
+                </div>
+
+                <!-- Nhóm nút phải trên Mobile (Cài đặt PWA nếu hỗ trợ + Công tắc âm thanh) -->
+                <div class="flex items-center gap-1.5 sm:hidden shrink-0">
+                    <button id="btn-install-mobile" onclick="promptPwaInstall()" class="hidden tactile-key items-center gap-1 px-2 py-1.5 rounded-xl bg-brand-500/20 border border-brand-500/40 text-brand-300 text-[10px] font-bold transition">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                        <span>Cài App</span>
+                    </button>
+                    <button id="btn-sound-mobile" onclick="toggleSound()" class="tactile-key flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-zinc-800/90 hover:bg-zinc-700/90 border border-zinc-700 text-brand-400 transition shrink-0" title="Bật/Tắt âm thanh">
+                        <i id="icon-sound-mobile" data-lucide="volume-2" class="w-4 h-4"></i>
+                        <span id="sound-status-label-mobile" class="text-[10px] font-bold uppercase tracking-wider text-zinc-300">SFX</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Hàng 2 trên Mobile (chia 4 cột đều nhau, chống tràn ngang): Thanh Menu chính -->
+            <nav class="grid grid-cols-4 sm:flex items-center bg-zinc-900/95 border border-zinc-800 rounded-xl p-1 gap-1 w-full sm:w-auto">
+                <button onclick="switchTab('spin')" id="tab-spin" class="tab-btn flex items-center justify-center gap-1 py-1.5 px-1.5 sm:px-3.5 rounded-lg font-display font-bold text-[11px] sm:text-xs bg-zinc-800 text-brand-400 border border-zinc-700/80 transition-all whitespace-nowrap">
+                    <i data-lucide="dices" class="w-3.5 h-3.5 shrink-0"></i>
+                    <span>Quay món</span>
+                </button>
+                <button onclick="switchTab('rule521')" id="tab-rule521" class="tab-btn flex items-center justify-center gap-1 py-1.5 px-1.5 sm:px-3.5 rounded-lg font-display font-bold text-[11px] sm:text-xs text-zinc-400 hover:text-zinc-200 transition-all whitespace-nowrap">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5 shrink-0"></i>
+                    <span>5-2-1</span>
+                </button>
+                <button onclick="switchTab('list')" id="tab-list" class="tab-btn flex items-center justify-center gap-1 py-1.5 px-1.5 sm:px-3.5 rounded-lg font-display font-bold text-[11px] sm:text-xs text-zinc-400 hover:text-zinc-200 transition-all whitespace-nowrap">
+                    <i data-lucide="list-checks" class="w-3.5 h-3.5 shrink-0"></i>
+                    <span>Kho (<span id="active-count-badge">215</span>)</span>
+                </button>
+                <button onclick="switchTab('sync')" id="tab-sync" class="tab-btn flex items-center justify-center gap-1 py-1.5 px-1.5 sm:px-3.5 rounded-lg font-display font-bold text-[11px] sm:text-xs text-zinc-400 hover:text-zinc-200 transition-all relative whitespace-nowrap">
+                    <i data-lucide="users" class="w-3.5 h-3.5 shrink-0"></i>
+                    <span>Đồng bộ</span>
+                    <span id="sync-status-dot" class="w-1.5 h-1.5 rounded-full bg-zinc-600 shrink-0"></span>
+                </button>
+            </nav>
+
+            <!-- Nhóm nút phải trên Desktop -->
+            <div class="hidden sm:flex items-center gap-2 shrink-0">
+                <button id="btn-install-desktop" onclick="promptPwaInstall()" class="hidden tactile-key items-center gap-1.5 px-3 py-2 rounded-xl bg-brand-500/20 hover:bg-brand-500/30 border border-brand-500/40 text-brand-300 text-xs font-bold transition">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                    <span>Cài App</span>
+                </button>
+                <button id="btn-sound" onclick="toggleSound()" class="tactile-key flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-zinc-800/90 hover:bg-zinc-700/90 border border-zinc-700 text-brand-400 transition shrink-0" title="Bật/Tắt âm thanh">
+                    <i id="icon-sound" data-lucide="volume-2" class="w-4 h-4"></i>
+                    <span id="sound-status-label" class="text-[10px] font-bold uppercase tracking-wider text-zinc-300">SFX</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-3xl w-full mx-auto px-3 sm:px-4 pt-3 sm:pt-4 pb-16">
+
+        <!-- Khung Vỏ Cỗ Máy Chính (Tăng padding trên/dưới để ốc vít góc không đè lên chữ) -->
+        <div class="machine-chassis relative rounded-[2rem] border border-zinc-800 px-4 pt-7 pb-6 sm:p-6">
+
+            <!-- 4 Ốc vít kim loại ở 4 góc máy -->
+            <div class="screw-head absolute top-3 left-3.5"></div>
+            <div class="screw-head absolute top-3 right-3.5"></div>
+            <div class="screw-head absolute bottom-3 left-3.5"></div>
+            <div class="screw-head absolute bottom-3 right-3.5"></div>
+
+            <!-- Dải nút chọn Section bữa ăn (Phẳng trực tiếp trên mặt máy, không bọc hộp dư thừa) -->
+            <section id="category-filter-bar" class="mb-4 pb-3.5 border-b border-zinc-800/80">
+                <div class="flex items-center justify-between mb-2 px-0.5">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-brand-500"></span>
+                        <span>Section bữa ăn</span>
+                    </span>
+                    <span id="filtered-pool-info" class="text-[11px] font-bold text-brand-400">Đang chọn: 215 món</span>
+                </div>
+                <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="category-pills">
+                    <!-- Các nút filter sẽ được render bằng JS -->
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- TAB 1: CỖ MÁY SLOT RANDOM 1 MÓN            -->
+            <!-- ========================================== -->
+            <section id="view-spin" class="space-y-4">
+                <!-- Khu vực màn hình chính của máy Slot (Full chiều ngang, không cần gạt bên hông) -->
+                <div id="slot-card" class="w-full rounded-2xl border border-zinc-800/90 bg-[#101014] p-3.5 sm:p-5 text-center transition-colors duration-300 relative overflow-hidden">
+
+                    <!-- Dải đèn LED trạng thái trên đỉnh màn hình -->
+                    <div class="flex items-center justify-between mb-3 px-1">
+                        <div id="led-strip-left" class="flex items-center gap-1.5">
+                            <span class="machine-led w-2 h-2 rounded-full bg-brand-500 shadow-[0_0_8px_#ff5e3a]"></span>
+                            <span class="machine-led w-2 h-2 rounded-full bg-amber-400/40"></span>
+                            <span class="machine-led w-2 h-2 rounded-full bg-emerald-400/40"></span>
+                        </div>
+
+                        <!-- Nhãn Section đang hiển thị (cố định chiều cao) -->
+                        <div class="inline-flex items-center gap-1.5 h-6 px-3 rounded-full bg-zinc-900 border border-zinc-800 text-brand-400 text-[11px] font-bold max-w-[210px] truncate">
+                            <span id="slot-category-emoji" class="shrink-0">🍽️</span>
+                            <span id="slot-category-label" class="truncate">Sẵn sàng khởi động</span>
+                        </div>
+
+                        <div id="led-strip-right" class="flex items-center gap-1.5">
+                            <span class="machine-led w-2 h-2 rounded-full bg-emerald-400/40"></span>
+                            <span class="machine-led w-2 h-2 rounded-full bg-amber-400/40"></span>
+                            <span class="machine-led w-2 h-2 rounded-full bg-brand-500 shadow-[0_0_8px_#ff5e3a]"></span>
+                        </div>
+                    </div>
+
+                    <!-- Màn hình kính lõm CỐ ĐỊNH CHIỀU CAO (h-[250px]) chống nhảy khung khi quay -->
+                    <div class="slot-window relative rounded-2xl border-2 border-zinc-800/90 px-3 sm:px-5 h-[250px] flex flex-col items-center justify-between py-3.5 overflow-hidden select-none">
+                        <div class="screen-glass-glare absolute inset-0 pointer-events-none"></div>
+
+                        <!-- Hàng trên mờ (chiều cao cố định h-5) -->
+                        <div id="slot-prev-item" class="h-5 leading-5 text-xs text-zinc-600 font-semibold truncate w-full px-4">
+                            🍜 Phở bò tái nạm
+                        </div>
+
+                        <!-- Khung vạch ngắm trung tâm CỐ ĐỊNH KÍCH THƯỚC (h-[146px]) -->
+                        <div id="slot-center-box" class="relative w-full h-[146px] px-6 rounded-2xl bg-zinc-900/90 border-2 border-zinc-700/80 shadow-inner flex flex-col items-center justify-center transition-colors duration-150 shrink-0">
+                            <!-- Mũi tên chỉ thị 2 bên vạch ngắm -->
+                            <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-brand-500 text-xs font-black">▶</span>
+                            <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-brand-500 text-xs font-black">◀</span>
+
+                            <!-- Khung Icon cố định chiều cao h-12 w-12 để phóng to không đẩy chữ -->
+                            <div class="h-12 w-12 flex items-center justify-center mb-1 shrink-0">
+                                <span id="slot-emoji" class="text-4xl sm:text-[42px] leading-none transition-transform duration-200 drop-shadow-[0_4px_12px_rgba(255,94,58,0.25)]">🍜</span>
+                            </div>
+
+                            <!-- Khung Tên Món cố định chiều cao chứa tối đa 2 dòng chữ (h-[52px]) -->
+                            <div class="h-[52px] w-full flex items-center justify-center overflow-hidden">
+                                <h2 id="slot-food-name" class="font-display font-extrabold text-lg sm:text-2xl text-white tracking-[-0.04em] leading-tight line-clamp-2">
+                                    bấm nút để chọn món!
+                                </h2>
+                            </div>
+
+                            <!-- Dòng mô tả phụ cố định 1 dòng (h-4) -->
+                            <p id="slot-food-sub" class="h-4 leading-4 text-[11px] sm:text-xs text-zinc-400 mt-1 font-medium truncate w-full">
+                                ăn ngày • ăn tối • tráng miệng — nhấn nút bên dưới để quay
+                            </p>
+                        </div>
+
+                        <!-- Hàng dưới mờ (chiều cao cố định h-5) -->
+                        <div id="slot-next-item" class="h-5 leading-5 text-xs text-zinc-600 font-semibold truncate w-full px-4">
+                            🍲 Bún bò Huế (giò heo, chả cua)
+                        </div>
+                    </div>
+
+                    <!-- Các nút hành động sau khi ra món -->
+                    <div id="winner-actions" class="hidden mt-3.5 pt-3.5 border-t border-dashed border-zinc-800 flex flex-wrap items-center justify-center gap-2 animate-pop-in">
+                        <button onclick="acceptWinner()" class="tactile-key flex-1 min-w-[140px] flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-emerald-950/50 transition">
+                            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                            <span>chốt đi ăn món này!</span>
+                        </button>
+                        <button onclick="searchMaps()" class="tactile-key flex items-center justify-center gap-1.5 py-2.5 px-3.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-sky-400 font-bold text-xs sm:text-sm transition" title="Tìm quán gần đây trên Google Maps">
+                            <i data-lucide="map-pin" class="w-4 h-4"></i>
+                            <span>tìm quán</span>
+                        </button>
+                        <button onclick="toggleFavoriteCurrent()" id="btn-fav-current" class="tactile-key p-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-rose-400 transition" title="Lưu vào món yêu thích">
+                            <i data-lucide="heart" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <!-- Nút Bấm Cơ Học Lớn (Big Tactile Spin Button) -->
+                    <div class="mt-4 pb-1">
+                        <button id="btn-spin-now" onclick="startSlotSpin()" class="tactile-btn-primary w-full py-3.5 px-6 rounded-2xl text-white font-display font-extrabold text-base sm:text-lg tracking-[-0.035em] flex items-center justify-center gap-2.5 cursor-pointer">
+                            <i data-lucide="shuffle" class="w-5 h-5"></i>
+                            <span id="btn-spin-text">quay ngẫu nhiên 1 món</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Khay lịch sử quay gần đây (gọn nhẹ, không bọc khung dày) -->
+                <div class="pt-3 border-t border-zinc-800/80">
+                    <div class="flex items-center justify-between mb-2 px-1">
+                        <h3 class="font-display font-bold text-xs text-zinc-400 flex items-center gap-1.5">
+                            <i data-lucide="history" class="w-3.5 h-3.5 text-brand-400"></i>
+                            <span>vừa quay trúng gần đây</span>
+                        </h3>
+                        <button onclick="clearHistory()" class="text-[11px] text-zinc-500 hover:text-rose-400 font-medium transition">xóa lịch sử</button>
+                    </div>
+                    <div id="history-list" class="flex flex-wrap gap-1.5">
+                        <p class="text-xs text-zinc-500 italic px-1">Chưa có lịch sử quay nào. Hãy thử bấm nút quay ngay nhé!</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- TAB 2: QUY TẮC 5 - 2 - 1                   -->
+            <!-- ========================================== -->
+            <section id="view-rule521" class="hidden space-y-4">
+                <div class="bg-[#121217] rounded-3xl border border-zinc-800 p-4 sm:p-6">
+                    <div class="flex flex-wrap items-start justify-between gap-2 mb-4">
+                        <div>
+                            <span id="step-badge" class="inline-block px-3 py-1 rounded-full bg-brand-500/15 border border-brand-500/30 text-brand-400 font-bold text-xs mb-1.5">BƯỚC 1 / 2 • BẠN GÁI LOẠI MÓN</span>
+                            <h2 id="step-title" class="font-display font-extrabold text-lg sm:text-xl text-white">Bạn gái bấm bỏ đi 3 món nữa</h2>
+                            <p id="step-desc" class="text-xs sm:text-sm text-zinc-400 mt-0.5">Chạm vào món không thích để gạch bỏ (giữ lại đúng <strong class="text-brand-400">2 món</strong>).</p>
+                        </div>
+                        <button onclick="initRule521()" class="tactile-key flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-brand-400 font-bold text-xs transition">
+                            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                            <span>Bốc 5 món mới</span>
+                        </button>
+                    </div>
+
+                    <!-- Danh sách 5 thẻ món ăn -->
+                    <div id="cards-521-container" class="space-y-2.5 my-4">
+                        <!-- Render bằng JS -->
+                    </div>
+
+                    <div class="flex items-center justify-between pt-3 border-t border-zinc-800">
+                        <span id="counter-521" class="text-xs font-bold text-zinc-400">Còn lại: 5 / 5 món</span>
+                        <button id="btn-final-521" onclick="autoPickFinalFromTwo()" class="tactile-key hidden px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-xs transition flex items-center gap-1.5">
+                            <i data-lucide="dices" class="w-3.5 h-3.5"></i>
+                            <span>Quay chốt 1 trong 2 món</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- TAB 3: QUẢN LÝ KHO MÓN & THÊM MÓN MỚI      -->
+            <!-- ========================================== -->
+            <section id="view-list" class="hidden space-y-4">
+                <!-- Form thêm món mới của riêng 2 bạn -->
+                <div class="bg-[#121217] rounded-3xl border border-zinc-800 p-4 sm:p-5 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-display font-bold text-sm text-white flex items-center gap-2">
+                            <i data-lucide="plus-circle" class="w-4 h-4 text-brand-400"></i>
+                            <span>Tự thêm món tủ vào Kho Món</span>
+                        </h3>
+                        <span class="text-[11px] font-medium text-zinc-500 hidden sm:inline">Thêm nhiều món cách nhau bằng dấu phẩy</span>
+                    </div>
+
+                    <form onsubmit="handleAddNewFood(event)" class="space-y-3">
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <div class="flex items-center gap-1.5 flex-1">
+                                <input type="text" id="new-food-emoji" value="🍽️" maxlength="4" class="w-12 h-11 text-center text-xl rounded-xl border border-zinc-700 bg-zinc-900 text-white focus:border-brand-500 outline-none shrink-0" title="Chọn hoặc nhập Emoji cho món">
+                                <input type="text" id="new-food-name" required placeholder="Nhập tên món (VD: Bún đậu mẹt, Lẩu bò, Trà sữa...)" class="flex-1 px-4 py-2.5 rounded-xl border border-zinc-700 bg-zinc-900 text-white placeholder-zinc-500 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none text-sm">
+                            </div>
+                            <select id="new-food-cat" class="px-3.5 py-2.5 rounded-xl border border-zinc-700 bg-zinc-900 focus:border-brand-500 outline-none text-sm font-medium text-zinc-200">
+                                <option value="an_ngay">☀️ Ăn Ngày (Sáng & Trưa)</option>
+                                <option value="an_toi">🌙 Ăn Tối (Tối & Đêm)</option>
+                                <option value="trang_mieng">🍨 Tráng Miệng & Ăn Vặt</option>
+                            </select>
+                            <button type="submit" class="tactile-key py-2.5 px-5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-sm transition shrink-0 flex items-center justify-center gap-1.5">
+                                <i data-lucide="plus" class="w-4 h-4"></i>
+                                <span>Thêm vào kho</span>
+                            </button>
+                        </div>
+
+                        <!-- Dải chọn nhanh Emoji & Checkbox tự động thả tim -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                            <div class="flex items-center gap-1 overflow-x-auto no-scrollbar py-0.5" id="quick-emoji-picker">
+                                <span class="text-[11px] font-semibold text-zinc-500 mr-1 shrink-0">Icon nhanh:</span>
+                                <button type="button" onclick="pickFoodEmoji('🍜')" class="w-7 h-7 rounded-lg hover:bg-zinc-800 text-base flex items-center justify-center transition">🍜</button>
+                                <button type="button" onclick="pickFoodEmoji('🍛')" class="w-7 h-7 rounded-lg hover:bg-zinc-800 text-base flex items-center justify-center transition">🍛</button>
+                                <button type="button" onclick="pickFoodEmoji('🍲')" class="w-7 h-7 rounded-lg hover:bg-zinc-800 text-base flex items-center justify-center transition">🍲</button>
+                                <button type="button" onclick="pickFoodEmoji('🥩')" class="w-7 h-7 rounded-lg hover:bg-zinc-800 text-base flex items-center justify-center transition">🥩</button>
+                                <button type="button" onclick="pickFoodEmoji('🍣')" class="w-7 h-7 rounded-lg hover:bg-zinc-800 text-base flex items-center justify-center transition">🍣</button>
+                                <button type="button" onclick="pickFoodEmoji('🍕')" class="w-7 h-7 rounded-lg hover:bg-zinc-800 text-base flex items-center justify-center transition">🍕</button>
+                                <button type="button" onclick="pickFoodEmoji('🍗')" class="w-7 h-7 rounded-lg hover:bg-zinc-800 text-base flex items-center justify-center transition">🍗</button>
+                                <button type="button" onclick="pickFoodEmoji('🥖')" class="w-7 h-7 rounded-lg hover:bg-zinc-800 text-base flex items-center justify-center transition">🥖</button>
+                                <button type="button" onclick="pickFoodEmoji('🧋')" class="w-7 h-7 rounded-lg hover:bg-zinc-800 text-base flex items-center justify-center transition">🧋</button>
+                                <button type="button" onclick="pickFoodEmoji('🍨')" class="w-7 h-7 rounded-lg hover:bg-zinc-800 text-base flex items-center justify-center transition">🍨</button>
+                            </div>
+
+                            <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-400 cursor-pointer select-none">
+                                <input type="checkbox" id="new-food-fav" checked class="w-3.5 h-3.5 rounded accent-rose-500 cursor-pointer">
+                                <span>Đánh dấu ❤️ Yêu thích luôn</span>
+                            </label>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Thanh tìm kiếm & công cụ lọc nhanh trong kho món -->
+                <div class="bg-[#121217] rounded-3xl border border-zinc-800 p-4 sm:p-5 space-y-3">
+                    <div class="flex flex-col sm:flex-row gap-2.5">
+                        <div class="relative flex-1">
+                            <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="search-food-input" oninput="renderFoodListManager()" placeholder="Tìm kiếm trong các Section món ăn..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-white placeholder-zinc-500 focus:border-brand-500 outline-none text-sm">
+                        </div>
+                        <select id="filter-list-cat" onchange="renderFoodListManager()" class="px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-sm font-medium text-zinc-200 outline-none">
+                            <option value="all">Tất cả 3 Section</option>
+                            <option value="custom">✨ Món tự thêm</option>
+                            <option value="fav">❤️ Món yêu thích</option>
+                            <option value="an_ngay">☀️ Section 1: Ăn Ngày</option>
+                            <option value="an_toi">🌙 Section 2: Ăn Tối</option>
+                            <option value="trang_mieng">🍨 Section 3: Tráng Miệng & Ăn Vặt</option>
+                        </select>
+                    </div>
+
+                    <!-- Các nút thao tác hàng loạt -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
+                        <div class="flex items-center gap-2">
+                            <button onclick="toggleAllFoods(true)" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/25 font-semibold transition">Chọn tất cả</button>
+                            <button onclick="toggleAllFoods(false)" class="px-3 py-1.5 rounded-lg bg-zinc-800 border border-zinc-700 text-zinc-400 hover:bg-zinc-700 font-semibold transition">Bỏ chọn hết</button>
+                        </div>
+                        <button onclick="resetDefaultFoods()" class="text-zinc-500 hover:text-brand-400 underline font-medium transition">Khôi phục mặc định</button>
+                    </div>
+
+                    <!-- Danh sách món ăn phân theo 3 Section -->
+                    <div id="food-manager-list" class="space-y-4 max-h-[60vh] overflow-y-auto pr-1 pt-1">
+                        <!-- Render bằng JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- TAB 4: ĐỒNG BỘ HAI MÁY & CHIA SẺ DANH SÁCH -->
+            <!-- ========================================== -->
+            <section id="view-sync" class="hidden space-y-4">
+                <!-- Banner thông báo khi ngoại tuyến -->
+                <div id="sync-offline-notice" class="hidden p-3.5 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs flex items-center gap-2.5">
+                    <i data-lucide="wifi-off" class="w-4 h-4 shrink-0 text-amber-400"></i>
+                    <span>Thiết bị đang ngoại tuyến (Offline). Quay món, Luật 5-2-1 và Kho món vẫn hoạt động 100%; đồng bộ đám mây sẽ tự nối lại khi có mạng.</span>
+                </div>
+
+                <!-- Khung 1: Phòng Chung Real-time (Cloud Sync) -->
+                <div class="bg-[#121217] rounded-3xl border border-zinc-800 p-4 sm:p-6 space-y-4">
+                    <div class="flex flex-wrap items-start justify-between gap-2">
+                        <div>
+                            <span id="cloud-sync-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-800 border border-zinc-700 text-zinc-400 font-bold text-xs mb-1.5">
+                                <span class="w-2 h-2 rounded-full bg-zinc-500"></span>
+                                <span>Chế độ cá nhân (Chưa ghép đôi)</span>
+                            </span>
+                            <h2 class="font-display font-extrabold text-lg sm:text-xl text-white">Phòng chung thời gian thực</h2>
+                            <p class="text-xs sm:text-sm text-zinc-400 mt-0.5">Khi vào chung 1 Mã Phòng, bạn thêm món hay thả tim bên máy bạn thì máy bạn gái tự cập nhật ngay lập tức.</p>
+                        </div>
+                    </div>
+
+                    <!-- Trạng thái chưa kết nối phòng -->
+                    <div id="sync-disconnected-panel" class="space-y-3 pt-1">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <!-- Tạo phòng mới -->
+                            <div class="p-4 rounded-2xl bg-zinc-900/90 border border-zinc-800 flex flex-col justify-between gap-3">
+                                <div>
+                                    <div class="text-xs font-bold text-brand-400 uppercase tracking-wider mb-1">Cách 1 • Người tạo</div>
+                                    <h3 class="font-display font-bold text-sm text-white">Tạo mã phòng mới</h3>
+                                    <p class="text-xs text-zinc-400 mt-1">Tạo một mã phòng 6 ký tự và gửi cho bạn gái nhập vào máy.</p>
+                                </div>
+                                <button onclick="createCoupleRoom()" class="tactile-key w-full py-2.5 px-4 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition">
+                                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                                    <span>Tạo phòng chung mới</span>
+                                </button>
+                            </div>
+
+                            <!-- Tham gia phòng có sẵn -->
+                            <div class="p-4 rounded-2xl bg-zinc-900/90 border border-zinc-800 flex flex-col justify-between gap-3">
+                                <div>
+                                    <div class="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-1">Cách 2 • Người tham gia</div>
+                                    <h3 class="font-display font-bold text-sm text-white">Nhập mã phòng từ người yêu</h3>
+                                    <p class="text-xs text-zinc-400 mt-1">Điền mã 6 ký tự để đồng bộ chung kho món ngay.</p>
+                                </div>
+                                <form onsubmit="joinCoupleRoom(event)" class="flex gap-2">
+                                    <input type="text" id="input-room-code" maxlength="8" placeholder="VD: ANGI99" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-700 text-white font-display font-extrabold tracking-widest uppercase text-center text-sm focus:border-emerald-500 outline-none">
+                                    <button type="submit" class="tactile-key px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm shrink-0 transition">
+                                        Vào
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Trạng thái ĐÃ kết nối phòng -->
+                    <div id="sync-connected-panel" class="hidden space-y-3 pt-1">
+                        <div class="p-4 rounded-2xl bg-emerald-950/30 border border-emerald-500/40 flex flex-col sm:flex-row items-center justify-between gap-3">
+                            <div class="text-center sm:text-left">
+                                <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Mã phòng đang kết nối</div>
+                                <div id="active-room-code-display" class="font-display font-extrabold text-2xl sm:text-3xl text-white tracking-widest mt-0.5 select-all">------</div>
+                                <p id="sync-last-updated" class="text-[11px] text-zinc-400 mt-1">Đang đồng bộ thời gian thực...</p>
+                            </div>
+                            <div class="flex flex-wrap items-center justify-center gap-2">
+                                <button onclick="copyRoomCode()" class="tactile-key px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1.5 transition">
+                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                    <span>Chép mã phòng</span>
+                                </button>
+                                <button onclick="copyRoomInviteLink()" class="tactile-key px-3.5 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 font-bold text-xs flex items-center gap-1.5 transition">
+                                    <i data-lucide="link" class="w-3.5 h-3.5"></i>
+                                    <span>Chép link mời</span>
+                                </button>
+                                <button onclick="leaveCoupleRoom()" class="tactile-key px-3 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 font-bold text-xs transition" title="Rời phòng chung">
+                                    Rời phòng
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Khung 2: Xuất / Nhập Mã Chia Sẻ Nhanh (Offline Backup) -->
+                <div class="bg-[#121217] rounded-3xl border border-zinc-800 p-4 sm:p-6 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-display font-bold text-sm sm:text-base text-white flex items-center gap-2">
+                            <i data-lucide="qr-code" class="w-4 h-4 text-brand-400"></i>
+                            <span>Xuất / Nhập mã sao lưu nhanh (Dùng cả khi không có mạng)</span>
+                        </h3>
+                    </div>
+                    <p class="text-xs text-zinc-400">Đóng gói toàn bộ <strong class="text-zinc-200">món tự thêm</strong> và <strong class="text-zinc-200">món yêu thích</strong> thành 1 đoạn mã ngắn để gửi qua tin nhắn Zalo/Messenger.</p>
+
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <button onclick="generateExportCode()" class="tactile-key py-2.5 px-4 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-brand-400 font-bold text-xs flex items-center justify-center gap-1.5 shrink-0 transition">
+                            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                            <span>Tạo & Chép mã chia sẻ</span>
+                        </button>
+                        <div class="flex-1 flex gap-2">
+                            <input type="text" id="import-share-code" placeholder="Dán mã chia sẻ nhận được vào đây..." class="flex-1 px-3.5 py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-white placeholder-zinc-500 text-xs outline-none focus:border-brand-500">
+                            <button onclick="applyImportCode()" class="tactile-key py-2 px-4 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-xs shrink-0 transition">
+                                Nhập món
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+    </main>
+
+    <!-- Footer nhỏ gọn với Safe Area Bottom cho iPhone -->
+    <footer class="pwa-footer-safe text-center pt-4 px-3 text-xs text-zinc-500 border-t border-zinc-900 bg-[#09090b]">
+        Mẹo nhỏ: Chọn 1 hoặc nhiều Section (<strong class="text-zinc-300">☀️ Ăn Ngày</strong>, <strong class="text-zinc-300">🌙 Ăn Tối</strong>, <strong class="text-zinc-300">🍨 Tráng Miệng</strong>) rồi bấm quay để máy chọn chuẩn giờ ăn!
+    </footer>
+
+    <!-- Firebase SDK (Đồng bộ thời gian thực giữa 2 thiết bị) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        window.CloudSyncEngine = {
+            db: null,
+            auth: null,
+            user: null,
+            appId: typeof __app_id !== 'undefined' ? __app_id : 'an-gi-cung-duoc-app',
+            unsubscribeRoom: null,
+            isReady: false,
+
+            async init() {
+                try {
+                    if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+                        return false;
+                    }
+                    const firebaseConfig = JSON.parse(__firebase_config);
+                    const app = initializeApp(firebaseConfig);
+                    this.auth = getAuth(app);
+                    this.db = getFirestore(app);
+
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(this.auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(this.auth);
+                    }
+
+                    this.user = this.auth.currentUser;
+                    this.isReady = true;
+
+                    onAuthStateChanged(this.auth, (u) => {
+                        this.user = u;
+                    });
+
+                    return true;
+                } catch (err) {
+                    console.warn('Cloud sync init skipped:', err);
+                    return false;
+                }
+            },
+
+            getRoomDocRef(roomCode) {
+                return doc(this.db, 'artifacts', this.appId, 'public', 'data', 'couple_rooms', roomCode);
+            },
+
+            async checkRoomExists(roomCode) {
+                if (!this.isReady || !this.user) return false;
+                const snap = await getDoc(this.getRoomDocRef(roomCode));
+                return snap.exists();
+            },
+
+            async pushState(roomCode, payload) {
+                if (!this.isReady || !this.user || !roomCode) return;
+                await setDoc(this.getRoomDocRef(roomCode), payload, { merge: true });
+            },
+
+            subscribeRoom(roomCode, onDataCallback, onErrorCallback) {
+                if (!this.isReady || !this.user || !roomCode) return;
+                if (this.unsubscribeRoom) {
+                    this.unsubscribeRoom();
+                }
+                this.unsubscribeRoom = onSnapshot(
+                    this.getRoomDocRef(roomCode),
+                    (docSnap) => {
+                        if (docSnap.exists()) {
+                            onDataCallback(docSnap.data());
+                        }
+                    },
+                    (error) => {
+                        console.error('Room listener error:', error);
+                        if (onErrorCallback) onErrorCallback(error);
+                    }
+                );
+            },
+
+            leave() {
+                if (this.unsubscribeRoom) {
+                    this.unsubscribeRoom();
+                    this.unsubscribeRoom = null;
+                }
+            }
+        };
+
+        // Kích hoạt kiểm tra phòng tự động sau khi tải xong
+        window.dispatchEvent(new Event('cloud-engine-loaded'));
+    </script>
+
+    <script>
+        // =========================================================================
+        // 0. PWA SERVICE WORKER, OFFLINE HANDLER & CÀI ĐẶT HOME SCREEN
+        // =========================================================================
+        let deferredInstallPrompt = null;
+
+        function registerPwaServiceWorker() {
+            if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.protocol === 'http:')) {
+                navigator.serviceWorker.register('./service-worker.js', { scope: './' })
+                    .then((reg) => {
+                        reg.update().catch(() => {});
+                    })
+                    .catch((err) => {
+                        console.warn('Service Worker registration skipped:', err);
+                    });
+            }
+        }
+
+        function updateNetworkStatusUI(notifyUser = false) {
+            const isOnline = navigator.onLine;
+            const offlinePill = document.getElementById('offline-pill');
+            const syncOfflineNotice = document.getElementById('sync-offline-notice');
+
+            if (!isOnline) {
+                if (offlinePill) {
+                    offlinePill.classList.remove('hidden');
+                    offlinePill.classList.add('inline-flex');
+                }
+                if (syncOfflineNotice) syncOfflineNotice.classList.remove('hidden');
+                if (notifyUser) {
+                    showToast('Đang ngoại tuyến — Ứng dụng vẫn quay món & lưu kho bình thường 📴');
+                }
+            } else {
+                if (offlinePill) {
+                    offlinePill.classList.add('hidden');
+                    offlinePill.classList.remove('inline-flex');
+                }
+                if (syncOfflineNotice) syncOfflineNotice.classList.add('hidden');
+                if (notifyUser) {
+                    showToast('Đã có kết nối Internet trở lại 🌐', 'success');
+                    if (currentRoomCode && window.CloudSyncEngine && !window.CloudSyncEngine.isReady) {
+                        bootCloudSync();
+                    }
+                }
+            }
+        }
+
+        window.addEventListener('online', () => updateNetworkStatusUI(true));
+        window.addEventListener('offline', () => updateNetworkStatusUI(true));
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            const btnMob = document.getElementById('btn-install-mobile');
+            const btnDesk = document.getElementById('btn-install-desktop');
+            if (btnMob) {
+                btnMob.classList.remove('hidden');
+                btnMob.classList.add('flex');
+            }
+            if (btnDesk) {
+                btnDesk.classList.remove('hidden');
+                btnDesk.classList.add('flex');
+            }
+        });
+
+        async function promptPwaInstall() {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            const choice = await deferredInstallPrompt.userChoice;
+            if (choice && choice.outcome === 'accepted') {
+                showToast('Đang cài đặt ứng dụng lên màn hình chính! 🎉', 'success');
+            }
+            deferredInstallPrompt = null;
+            const btnMob = document.getElementById('btn-install-mobile');
+            const btnDesk = document.getElementById('btn-install-desktop');
+            if (btnMob) btnMob.classList.add('hidden');
+            if (btnDesk) btnDesk.classList.add('hidden');
+        }
+
+        // =========================================================================
+        // 1. DỮ LIỆU GỐC: CHIA THEO 3 SECTION (ĂN NGÀY • ĂN TỐI • TRÁNG MIỆNG)
+        // =========================================================================
+        const CATEGORIES = [
+            { id: 'all', name: 'Tất cả', emoji: '🍽️', desc: 'Toàn bộ thực đơn' },
+            { id: 'an_ngay', name: 'Ăn Ngày', emoji: '☀️', desc: 'Bữa Sáng & Bữa Trưa' },
+            { id: 'an_toi', name: 'Ăn Tối', emoji: '🌙', desc: 'Bữa Tối, Buffet & Đêm' },
+            { id: 'trang_mieng', name: 'Tráng Miệng & Ăn Vặt', emoji: '🍨', desc: 'Chè, Kem, Trà sữa & Quà chiều' },
+            { id: 'fav', name: 'Yêu thích', emoji: '❤️', desc: 'Món tủ của hai bạn' }
+        ];
+
+        const RAW_FOODS = [
+            // =====================================================================
+            // SECTION 1: ☀️ ĂN NGÀY (BỮA SÁNG & BỮA TRƯA - NO BỤNG, NHANH GỌN)
+            // =====================================================================
+            { name: "Phở bò tái nạm", cat: "an_ngay", emoji: "🍜" },
+            { name: "Phở bò viên", cat: "an_ngay", emoji: "🍜" },
+            { name: "Phở gà ta xé phay", cat: "an_ngay", emoji: "🍜" },
+            { name: "Phở trộn chua ngọt", cat: "an_ngay", emoji: "🥢" },
+            { name: "Phở cuốn thịt bò", cat: "an_ngay", emoji: "🌯" },
+            { name: "Bún bò Huế (giò heo, chả cua)", cat: "an_ngay", emoji: "🍲" },
+            { name: "Bún riêu cua ốc", cat: "an_ngay", emoji: "🦀" },
+            { name: "Bún mọc sườn non", cat: "an_ngay", emoji: "🍜" },
+            { name: "Bún cá lóc / Bún chả cá Nha Trang", cat: "an_ngay", emoji: "🐟" },
+            { name: "Bún thái hải sản", cat: "an_ngay", emoji: "🦐" },
+            { name: "Bún mắm miền Tây", cat: "an_ngay", emoji: "🍲" },
+            { name: "Bún đậu mắm tôm thập cẩm", cat: "an_ngay", emoji: "🍱" },
+            { name: "Bún thịt nướng chả giò", cat: "an_ngay", emoji: "🥗" },
+            { name: "Bún chả Hà Nội", cat: "an_ngay", emoji: "🥢" },
+            { name: "Bún nem nướng Nha Trang", cat: "an_ngay", emoji: "🍢" },
+            { name: "Bún gạo xào Singapore", cat: "an_ngay", emoji: "🍝" },
+            { name: "Hủ tiếu Nam Vang (khô hoặc nước)", cat: "an_ngay", emoji: "🍜" },
+            { name: "Hủ tiếu mì sườn kho", cat: "an_ngay", emoji: "🍖" },
+            { name: "Hủ tiếu bò kho", cat: "an_ngay", emoji: "🥘" },
+            { name: "Hủ tiếu mực / hải sản", cat: "an_ngay", emoji: "🦑" },
+            { name: "Hủ tiếu sa tế nai", cat: "an_ngay", emoji: "🌶️" },
+            { name: "Mì Quảng gà / tôm thịt", cat: "an_ngay", emoji: "🍜" },
+            { name: "Mì Quảng ếch", cat: "an_ngay", emoji: "🍲" },
+            { name: "Mì trứng hoành thánh xá xíu", cat: "an_ngay", emoji: "🥟" },
+            { name: "Mì xào giòn hải sản", cat: "an_ngay", emoji: "🍝" },
+            { name: "Mì xào bò rau cải", cat: "an_ngay", emoji: "🥩" },
+            { name: "Nui xào bò trứng", cat: "an_ngay", emoji: "🍳" },
+            { name: "Nui nấu xương ống", cat: "an_ngay", emoji: "🍲" },
+            { name: "Bánh canh cua giò heo", cat: "an_ngay", emoji: "🦀" },
+            { name: "Bánh canh cá lóc", cat: "an_ngay", emoji: "🐟" },
+            { name: "Bánh canh ghẹ", cat: "an_ngay", emoji: "🦀" },
+            { name: "Bánh canh Trảng Bàng thịt luộc", cat: "an_ngay", emoji: "🍜" },
+            { name: "Miến gà trộn / nước", cat: "an_ngay", emoji: "🍗" },
+            { name: "Miến lươn giòn / mềm", cat: "an_ngay", emoji: "🍲" },
+            { name: "Miến xào cua", cat: "an_ngay", emoji: "🦀" },
+            { name: "Cháo sườn sụn quẩy giòn", cat: "an_ngay", emoji: "🥣" },
+            { name: "Cháo lòng dồi trường", cat: "an_ngay", emoji: "🥣" },
+            { name: "Cháo cá lóc rau đắng", cat: "an_ngay", emoji: "🐟" },
+            { name: "Cháo gà gỏi xé phay", cat: "an_ngay", emoji: "🥗" },
+            { name: "Cơm tấm sườn bì chả ốp la", cat: "an_ngay", emoji: "🍛" },
+            { name: "Cơm gà xối mỡ da giòn", cat: "an_ngay", emoji: "🍗" },
+            { name: "Cơm gà Hải Nam", cat: "an_ngay", emoji: "🍚" },
+            { name: "Cơm gà Hội An", cat: "an_ngay", emoji: "🍛" },
+            { name: "Cơm chiên Dương Châu", cat: "an_ngay", emoji: "🍚" },
+            { name: "Cơm chiên cá mặn gà xé", cat: "an_ngay", emoji: "🍚" },
+            { name: "Cơm chiên hải sản", cat: "an_ngay", emoji: "🦐" },
+            { name: "Cơm niêu cá kho tộ & canh chua", cat: "an_ngay", emoji: "🥘" },
+            { name: "Cơm văn phòng / cơm phần gia đình", cat: "an_ngay", emoji: "🍱" },
+            { name: "Cơm bò lúc lắc khoai tây chiên", cat: "an_ngay", emoji: "🥩" },
+            { name: "Cơm cuộn rong biển (Kimbap chiên / thường)", cat: "an_ngay", emoji: "🍣" },
+            { name: "Cơm bò Nhật Bản Gyudon", cat: "an_ngay", emoji: "🍚" },
+            { name: "Cơm thịt heo chiên xù trứng Katsudon", cat: "an_ngay", emoji: "🍛" },
+            { name: "Cơm cà ri Nhật Bản thịt heo chiên xù", cat: "an_ngay", emoji: "🍛" },
+            { name: "Cơm trộn thố đá nóng Dolsot Bibimbap", cat: "an_ngay", emoji: "🍚" },
+            { name: "Mì tương đen Hàn Quốc (Jajangmyeon)", cat: "an_ngay", emoji: "🍝" },
+            { name: "Mì Udon bò Nhật Bản / Udon xào hải sản", cat: "an_ngay", emoji: "🥢" },
+            { name: "Hủ tiếu xào kiểu Thái Pad Thai", cat: "an_ngay", emoji: "🍜" },
+            { name: "Xôi mặn thập cẩm (chả lụa, lạp xưởng)", cat: "an_ngay", emoji: "🍙" },
+            { name: "Xôi gà xé pate", cat: "an_ngay", emoji: "🍗" },
+            { name: "Xôi xéo hành phi ruốc", cat: "an_ngay", emoji: "🍙" },
+            { name: "Bánh mì chảo (trứng, pate, xúc xích, xíu mại)", cat: "an_ngay", emoji: "🍳" },
+            { name: "Bánh mì thịt nướng / heo quay giòn bì", cat: "an_ngay", emoji: "🥖" },
+            { name: "Bánh mì bò kho", cat: "an_ngay", emoji: "🥘" },
+            { name: "Bánh mì xíu mại chén Đà Lạt", cat: "an_ngay", emoji: "🥖" },
+            { name: "Bánh mì cá nục kho", cat: "an_ngay", emoji: "🐟" },
+            { name: "Bánh cuốn nóng chả lụa", cat: "an_ngay", emoji: "🥟" },
+            { name: "Bánh ướt lòng gà", cat: "an_ngay", emoji: "🍗" },
+            { name: "Bò né 3 ngon", cat: "an_ngay", emoji: "🥩" },
+            { name: "Gà rán giòn cay (KFC / Jollibee / Texas)", cat: "an_ngay", emoji: "🍗" },
+            { name: "Burger bò phô mai 2 tầng (McDonald's / Burger King)", cat: "an_ngay", emoji: "🍔" },
+            { name: "Cơm gà Teriyaki Nhật Bản", cat: "an_ngay", emoji: "🍱" },
+            { name: "Mì lạnh Hàn Quốc (Naengmyeon)", cat: "an_ngay", emoji: "🍜" },
+            { name: "Mì Soba lạnh / nóng Nhật Bản", cat: "an_ngay", emoji: "🥢" },
+            { name: "Bánh mì Sandwich kẹp thịt nguội phô mai", cat: "an_ngay", emoji: "🥪" },
+            { name: "Cơm tấm sườn cọng nướng mật ong", cat: "an_ngay", emoji: "🍛" },
+            { name: "Bún thang Hà Nội", cat: "an_ngay", emoji: "🍜" },
+            { name: "Bánh đa cua Hải Phòng", cat: "an_ngay", emoji: "🦀" },
+            { name: "Cơm gà xối mỡ sốt mắm tỏi", cat: "an_ngay", emoji: "🍗" },
+            { name: "Cơm sườn xào chua ngọt", cat: "an_ngay", emoji: "🍛" },
+            { name: "Bánh mì ốp la xúc xích cá mòi", cat: "an_ngay", emoji: "🍳" },
+            { name: "Hủ tiếu chay / Bún Huế chay thanh đạm", cat: "an_ngay", emoji: "🥬" },
+            { name: "Salad ức gà sốt mè rang / Caesar Salad", cat: "an_ngay", emoji: "🥗" },
+            { name: "Cơm trộn cá ngừ rong biển Hàn Quốc", cat: "an_ngay", emoji: "🍙" },
+            { name: "Bánh cuốn Tây Sơn cuốn chả ram", cat: "an_ngay", emoji: "🌯" },
+            { name: "Miến trộn Hàn Quốc (Japchae)", cat: "an_ngay", emoji: "🍝" },
+
+            // =====================================================================
+            // SECTION 2: 🌙 ĂN TỐI (BỮA TỐI THỊNH SOẠN, LẨU NƯỚNG, BUFFET & ĐỒ ĐÊM)
+            // =====================================================================
+            { name: "Buffet Tokbokki Dookki", cat: "an_toi", emoji: "🥘" },
+            { name: "Buffet Tokbokki Joopii", cat: "an_toi", emoji: "🍢" },
+            { name: "Buffet Tokbokki Spicy Box", cat: "an_toi", emoji: "🌶️" },
+            { name: "Buffet Nướng Hàn Quốc GoGi House", cat: "an_toi", emoji: "🥩" },
+            { name: "Buffet Lẩu Băng Chuyền Kichi-Kichi", cat: "an_toi", emoji: "🍲" },
+            { name: "Buffet Lẩu Đài Loan Manwah", cat: "an_toi", emoji: "🥘" },
+            { name: "Lẩu Haidilao / Lẩu Tứ Xuyên 2 ngăn", cat: "an_toi", emoji: "🍲" },
+            { name: "Buffet Lẩu Hồng Kông Hutong", cat: "an_toi", emoji: "🏮" },
+            { name: "Buffet Nướng Nhật Bản Sumo Yakiniku", cat: "an_toi", emoji: "🔥" },
+            { name: "Buffet Nướng Hàn Quốc King BBQ", cat: "an_toi", emoji: "🥩" },
+            { name: "Buffet Lẩu Nướng Meat & Meet / Grill & Cheer", cat: "an_toi", emoji: "🥓" },
+            { name: "Buffet Hải Sản Poseidon", cat: "an_toi", emoji: "🦞" },
+            { name: "Buffet Nhật Bản iSushi / Tokyo Deli", cat: "an_toi", emoji: "🍣" },
+            { name: "Buffet Lẩu Nướng Hotpot Story / K-Pub", cat: "an_toi", emoji: "🔥" },
+            { name: "Buffet Lẩu Nướng Sayaka / Pachi Pachi", cat: "an_toi", emoji: "🥩" },
+            { name: "Lẩu Thái JiangHu / Lẩu Trung Hoa", cat: "an_toi", emoji: "🌶️" },
+            { name: "Lẩu Thái Tomyum hải sản", cat: "an_toi", emoji: "🦐" },
+            { name: "Lẩu gà lá é Đà Lạt", cat: "an_toi", emoji: "🍲" },
+            { name: "Lẩu bò nhúng dấm cuốn bánh tráng", cat: "an_toi", emoji: "🥩" },
+            { name: "Lẩu cá kèo lá giang", cat: "an_toi", emoji: "🐟" },
+            { name: "Lẩu riêu cua bắp bò sườn sụn", cat: "an_toi", emoji: "🦀" },
+            { name: "Lẩu ếch măng cay", cat: "an_toi", emoji: "🐸" },
+            { name: "Lẩu gà tiềm ớt hiểm", cat: "an_toi", emoji: "🌶️" },
+            { name: "Lẩu mắm miền Tây", cat: "an_toi", emoji: "🍲" },
+            { name: "Lẩu cá tầm măng chua", cat: "an_toi", emoji: "🐟" },
+            { name: "Thịt nướng Hàn Quốc BBQ (ba chỉ bò, nầm heo)", cat: "an_toi", emoji: "🥓" },
+            { name: "Nướng ngói / Nướng lụi đường phố", cat: "an_toi", emoji: "🔥" },
+            { name: "Gà nướng muối ớt cơm lam", cat: "an_toi", emoji: "🍗" },
+            { name: "Ốc các loại (ốc hương trứng muối, sò điệp nướng mỡ hành)", cat: "an_toi", emoji: "🐚" },
+            { name: "Pizza 4P's (Pizza 4 loại phô mai / Burrata)", cat: "an_toi", emoji: "🍕" },
+            { name: "Pizza hải sản / Pizza phô mai xúc xích (Domino's / Pizza Hut)", cat: "an_toi", emoji: "🍕" },
+            { name: "Sushi & Sashimi cá hồi tổng hợp", cat: "an_toi", emoji: "🍣" },
+            { name: "Mì Ramen Nhật Bản (Tonkotsu / Miso)", cat: "an_toi", emoji: "🍜" },
+            { name: "Mì cay Hàn Quốc 7 cấp độ (bò hoặc hải sản)", cat: "an_toi", emoji: "🌶️" },
+            { name: "Mì Ý sốt bò bằm (Spaghetti Bolognese)", cat: "an_toi", emoji: "🍝" },
+            { name: "Mì Ý sốt kem nấm thịt xông khói (Carbonara)", cat: "an_toi", emoji: "🍝" },
+            { name: "Mì Ý đút lò phô mai (Lasagna)", cat: "an_toi", emoji: "🧀" },
+            { name: "Bò bít tết (Beefsteak / Ribeye Steak) sốt tiêu đen", cat: "an_toi", emoji: "🥩" },
+            { name: "Cá hồi áp chảo sốt chanh dây / bơ tỏi", cat: "an_toi", emoji: "🐟" },
+            { name: "Cá tuyết chiên giòn & khoai tây (Fish & Chips)", cat: "an_toi", emoji: "🍟" },
+            { name: "Sườn nướng BBQ kiểu Mỹ (Texas Ribs)", cat: "an_toi", emoji: "🍖" },
+            { name: "Gà rán sốt phô mai / Gà sốt cay Hàn Quốc (Bonchon / Don Chicken)", cat: "an_toi", emoji: "🍗" },
+            { name: "Gà rán sốt mật ong tỏi Hàn Quốc", cat: "an_toi", emoji: "🍗" },
+            { name: "Tteokbokki sốt kem Rose Hàn Quốc", cat: "an_toi", emoji: "🥘" },
+            { name: "Taco bò bằm & Burrito kiểu Mexico", cat: "an_toi", emoji: "🌮" },
+            { name: "Gỏi đu đủ Som Tum & Xôi xoài Thái Lan", cat: "an_toi", emoji: "🥭" },
+            { name: "Vịt quay Bắc Kinh cuốn bánh bía", cat: "an_toi", emoji: "🦆" },
+            { name: "Dimsum tổng hợp (há cảo tôm, chân gà tàu xì, bánh bao kim sa)", cat: "an_toi", emoji: "🥟" },
+            { name: "Mì vịt tiềm thuốc bắc", cat: "an_toi", emoji: "🍜" },
+            { name: "Cơm lươn Nhật nướng (Unadon)", cat: "an_toi", emoji: "🍱" },
+            { name: "Bánh xèo Nhật Bản Okonomiyaki", cat: "an_toi", emoji: "🥞" },
+            { name: "Bánh xèo miền Tây / Bánh khọt tôm tươi", cat: "an_toi", emoji: "🥞" },
+            { name: "Bánh tráng cuốn thịt heo hai đầu da", cat: "an_toi", emoji: "🌯" },
+            { name: "Bánh căn trứng cút / hải sản Đà Lạt", cat: "an_toi", emoji: "🍳" },
+            { name: "Bánh mì phá lấu bò", cat: "an_toi", emoji: "🥘" },
+            { name: "Cháo ếch Singapore ăn đêm", cat: "an_toi", emoji: "🍲" },
+            { name: "Hủ tiếu gõ thịt bằm xương ống", cat: "an_toi", emoji: "🍜" },
+            { name: "Súp cua óc heo trứng bắc thảo", cat: "an_toi", emoji: "🥣" },
+
+            // =====================================================================
+            // SECTION 3: 🍨 TRÁNG MIỆNG & ĂN VẶT (CHÈ, KEM, TRÀ SỮA & QUÀ CHIỀU)
+            // =====================================================================
+            { name: "Chè Thái sầu riêng", cat: "trang_mieng", emoji: "🍨" },
+            { name: "Chè khúc bạch hạnh nhân", cat: "trang_mieng", emoji: "🍮" },
+            { name: "Chè bưởi cốt dừa", cat: "trang_mieng", emoji: "🥥" },
+            { name: "Chè dưỡng nhan tuyết yến", cat: "trang_mieng", emoji: "🥣" },
+            { name: "Chè đậu đen / đậu xanh / đậu đỏ đá", cat: "trang_mieng", emoji: "🍧" },
+            { name: "Chè trôi nước gừng nóng", cat: "trang_mieng", emoji: "🍡" },
+            { name: "Chè mè đen / Chè bà ba", cat: "trang_mieng", emoji: "🥣" },
+            { name: "Sâm bổ lượng mát lạnh", cat: "trang_mieng", emoji: "🍧" },
+            { name: "Tàu hũ trân châu đường đen", cat: "trang_mieng", emoji: "🍮" },
+            { name: "Tàu hũ đá cốt dừa", cat: "trang_mieng", emoji: "🥥" },
+            { name: "Bánh flan cốt dừa cà phê", cat: "trang_mieng", emoji: "🍮" },
+            { name: "Bánh flan trà xanh / phô mai", cat: "trang_mieng", emoji: "🍮" },
+            { name: "Sữa chua nếp cẩm", cat: "trang_mieng", emoji: "🍨" },
+            { name: "Sữa chua dẻo cacao / trái cây", cat: "trang_mieng", emoji: "🍓" },
+            { name: "Kem xôi dừa Thái Lan", cat: "trang_mieng", emoji: "🥥" },
+            { name: "Kem bơ Đà Lạt", cat: "trang_mieng", emoji: "🥑" },
+            { name: "Kem Gelato / Kem tươi ốc quế (Mixue / Dairy Queen)", cat: "trang_mieng", emoji: "🍦" },
+            { name: "Bingsu xoài / dâu / matcha Hàn Quốc", cat: "trang_mieng", emoji: "🍧" },
+            { name: "Trái cây tô dầm sữa chua", cat: "trang_mieng", emoji: "🍉" },
+            { name: "Sinh tố bơ / mãng cầu / dâu", cat: "trang_mieng", emoji: "🥤" },
+            { name: "Nước ép cam / ổi / dưa hấu nguyên chất", cat: "trang_mieng", emoji: "🧃" },
+            { name: "Trà sữa trân châu đường đen / Ô long nướng", cat: "trang_mieng", emoji: "🧋" },
+            { name: "Trà trái cây nhiệt đới / Trà đào cam sả", cat: "trang_mieng", emoji: "🍹" },
+            { name: "Cà phê sữa đá / Bạc xỉu", cat: "trang_mieng", emoji: "☕" },
+            { name: "Matcha Latte / Houjicha Latte", cat: "trang_mieng", emoji: "🍵" },
+            { name: "Bánh su kem vỏ giòn (Beard Papa's)", cat: "trang_mieng", emoji: "🥐" },
+            { name: "Bánh tiramisu / Bánh mousse chanh dây", cat: "trang_mieng", emoji: "🍰" },
+            { name: "Bánh crepe sầu riêng ngàn lớp", cat: "trang_mieng", emoji: "🥞" },
+            { name: "Bánh Waffle / Pancake kem tươi trái cây", cat: "trang_mieng", emoji: "🧇" },
+            { name: "Bánh Croissant trứng muối / Socola", cat: "trang_mieng", emoji: "🥐" },
+            { name: "Bánh tráng trộn / Bánh tráng cuốn bơ", cat: "trang_mieng", emoji: "🥗" },
+            { name: "Bánh tráng nướng Đà Lạt", cat: "trang_mieng", emoji: "🍕" },
+            { name: "Cá viên chiên / Xiên bẩn thập cẩm", cat: "trang_mieng", emoji: "🍢" },
+            { name: "Chân gà sả tắc / Chân gà nướng muối ớt", cat: "trang_mieng", emoji: "🍗" },
+            { name: "Cút lộn xào me / Trứng vịt lộn", cat: "trang_mieng", emoji: "🥚" },
+            { name: "Bánh bạch tuộc Takoyaki", cat: "trang_mieng", emoji: "🐙" },
+            { name: "Tokbokki phô mai chả cá", cat: "trang_mieng", emoji: "🍢" },
+            { name: "Khoai tây chiên lắc phô mai", cat: "trang_mieng", emoji: "🍟" },
+            { name: "Nachos giòn chấm sốt phô mai & bơ", cat: "trang_mieng", emoji: "🌮" },
+            { name: "Bột chiên trứng giòn", cat: "trang_mieng", emoji: "🍳" },
+            { name: "Gỏi cuốn tôm thịt chấm tương đen", cat: "trang_mieng", emoji: "🌯" },
+            { name: "Bò bía mặn / Bò bía ngọt", cat: "trang_mieng", emoji: "🌯" },
+            { name: "Há cảo – Xíu mại hấp", cat: "trang_mieng", emoji: "🥟" },
+            { name: "Bánh bao thịt trứng cút / xá xíu", cat: "trang_mieng", emoji: "🥟" },
+            { name: "Bánh bèo – nậm – lọc Huế", cat: "trang_mieng", emoji: "🥟" }
+        ];
+
+        // =========================================================================
+        // 2. BIẾN TRẠNG THÁI TOÀN CỤC & HỆ THỐNG ÂM THANH HYBRID MOBILE-SAFE
+        // =========================================================================
+        const STORAGE_KEY_FOODS = 'homnayangi_foods_v3';
+        const STORAGE_KEY_HISTORY = 'homnayangi_history_v3';
+        const STORAGE_KEY_ROOM = 'homnayangi_room_code_v1';
+
+        let foods = [];
+        let historyList = [];
+        let selectedSections = ['all'];
+        let soundEnabled = true;
+        let isSpinning = false;
+        let isRule521Busy = false;
+        let currentWinner = null;
+        let cards521 = [];
+        let shouldAnimateDeal521 = false;
+
+        // Trạng thái đồng bộ phòng chung
+        let currentRoomCode = localStorage.getItem(STORAGE_KEY_ROOM) || '';
+        let isApplyingRemoteUpdate = false;
+        const deviceId = 'dev_' + Math.random().toString(36).substring(2, 9);
+
+        // Hệ thống âm thanh kép: Web Audio API + Bộ đệm WAV HTMLAudioElement (vượt chặn iOS Silent Mode & WebView)
+        let audioCtx = null;
+        let mobileAudioUnlocked = false;
+        const htmlAudioPool = {};
+        const htmlAudioCursor = {};
+
+        // Tạo dữ liệu file WAV PCM 16-bit trong bộ nhớ để phát qua kênh Media HTML5 Audio
+        function buildWavDataUri(notesList, waveType = 'triangle', volume = 0.55) {
+            const sampleRate = 22050;
+            let totalSamples = 0;
+            notesList.forEach(n => {
+                totalSamples += Math.floor(sampleRate * (n.dur + (n.gap || 0)));
+            });
+
+            const buffer = new ArrayBuffer(44 + totalSamples * 2);
+            const view = new DataView(buffer);
+
+            const writeStr = (offset, str) => {
+                for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+            };
+
+            writeStr(0, 'RIFF');
+            view.setUint32(4, 36 + totalSamples * 2, true);
+            writeStr(8, 'WAVE');
+            writeStr(12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true);
+            view.setUint16(22, 1, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, sampleRate * 2, true);
+            view.setUint16(32, 2, true);
+            view.setUint16(34, 16, true);
+            writeStr(36, 'data');
+            view.setUint32(40, totalSamples * 2, true);
+
+            let offset = 44;
+            notesList.forEach(n => {
+                const noteSamples = Math.floor(sampleRate * n.dur);
+                const gapSamples = Math.floor(sampleRate * (n.gap || 0));
+                let phase = 0;
+
+                for (let i = 0; i < noteSamples; i++) {
+                    const t = i / noteSamples;
+                    const freq = n.freqStart + (n.freqEnd - n.freqStart) * t;
+                    phase += (2 * Math.PI * freq) / sampleRate;
+
+                    let rawVal = 0;
+                    if (waveType === 'sine') {
+                        rawVal = Math.sin(phase);
+                    } else if (waveType === 'sawtooth') {
+                        rawVal = 2 * ((phase / (2 * Math.PI)) % 1) - 1;
+                    } else {
+                        rawVal = (2 / Math.PI) * Math.asin(Math.sin(phase));
+                    }
+
+                    // Envelope chống tiếng lách tách đầu/cuối
+                    const attack = Math.min(1, i / (sampleRate * 0.005));
+                    const decay = Math.pow(1 - t, 1.3);
+                    const sample = Math.max(-1, Math.min(1, rawVal * volume * attack * decay));
+                    view.setInt16(offset, sample * 32767, true);
+                    offset += 2;
+                }
+
+                for (let g = 0; g < gapSamples; g++) {
+                    view.setInt16(offset, 0, true);
+                    offset += 2;
+                }
+            });
+
+            const bytes = new Uint8Array(buffer);
+            let binary = '';
+            for (let i = 0; i < bytes.byteLength; i++) {
+                binary += String.fromCharCode(bytes[i]);
+            }
+            return 'data:audio/wav;base64,' + btoa(binary);
+        }
+
+        function initHtmlAudioBank() {
+            if (Object.keys(htmlAudioPool).length > 0) return;
+            try {
+                const bankDefinitions = {
+                    tick: { uri: buildWavDataUri([{ freqStart: 640, freqEnd: 420, dur: 0.045 }], 'triangle', 0.6), voices: 5 },
+                    pop: { uri: buildWavDataUri([{ freqStart: 720, freqEnd: 520, dur: 0.055 }], 'sine', 0.65), voices: 3 },
+                    lever: { uri: buildWavDataUri([{ freqStart: 180, freqEnd: 560, dur: 0.18 }], 'sawtooth', 0.5), voices: 2 },
+                    eliminate: { uri: buildWavDataUri([{ freqStart: 360, freqEnd: 150, dur: 0.15 }], 'sine', 0.6), voices: 2 },
+                    win: {
+                        uri: buildWavDataUri([
+                            { freqStart: 523.25, freqEnd: 523.25, dur: 0.09, gap: 0.01 },
+                            { freqStart: 659.25, freqEnd: 659.25, dur: 0.09, gap: 0.01 },
+                            { freqStart: 783.99, freqEnd: 783.99, dur: 0.09, gap: 0.01 },
+                            { freqStart: 1046.50, freqEnd: 1046.50, dur: 0.28, gap: 0 }
+                        ], 'triangle', 0.7),
+                        voices: 2
+                    }
+                };
+
+                Object.entries(bankDefinitions).forEach(([key, cfg]) => {
+                    htmlAudioPool[key] = [];
+                    htmlAudioCursor[key] = 0;
+                    for (let i = 0; i < cfg.voices; i++) {
+                        const a = new Audio(cfg.uri);
+                        a.preload = 'auto';
+                        a.setAttribute('playsinline', '');
+                        htmlAudioPool[key].push(a);
+                    }
+                });
+            } catch (e) {
+                console.warn('Init HTML Audio bank failed:', e);
+            }
+        }
+
+        function playHtmlAudioVoice(key) {
+            if (!soundEnabled) return false;
+            initHtmlAudioBank();
+            const pool = htmlAudioPool[key];
+            if (!pool || pool.length === 0) return false;
+
+            const idx = htmlAudioCursor[key] % pool.length;
+            htmlAudioCursor[key]++;
+            const audioEl = pool[idx];
+            try {
+                audioEl.currentTime = 0;
+                const p = audioEl.play();
+                if (p && typeof p.catch === 'function') p.catch(() => {});
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function ensureAudioContext() {
+            if (!soundEnabled) return null;
+            if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
+                try {
+                    navigator.audioSession.type = 'playback';
+                } catch (e) {}
+            }
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+            return audioCtx;
+        }
+
+        // Mở khóa cả AudioContext lẫn HTML5 Audio Pool ngay tại cú chạm màn hình đầu tiên trên điện thoại
+        function unlockMobileAudio() {
+            initHtmlAudioBank();
+            const ctx = ensureAudioContext();
+            if (ctx && ctx.state === 'suspended') {
+                ctx.resume().catch(() => {});
+            }
+            if (mobileAudioUnlocked) return;
+
+            try {
+                if (ctx) {
+                    const buffer = ctx.createBuffer(1, 1, 22050);
+                    const source = ctx.createBufferSource();
+                    source.buffer = buffer;
+                    source.connect(ctx.destination);
+                    source.start(0);
+                }
+                Object.values(htmlAudioPool).forEach(pool => {
+                    pool.forEach(a => {
+                        a.muted = true;
+                        const p = a.play();
+                        if (p && typeof p.then === 'function') {
+                            p.then(() => {
+                                a.pause();
+                                a.currentTime = 0;
+                                a.muted = false;
+                            }).catch(() => {
+                                a.muted = false;
+                            });
+                        } else {
+                            a.muted = false;
+                        }
+                    });
+                });
+                mobileAudioUnlocked = true;
+            } catch (e) {}
+        }
+
+        ['touchstart', 'touchend', 'pointerdown', 'click'].forEach(evtName => {
+            window.addEventListener(evtName, unlockMobileAudio, { passive: true });
+        });
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const targets = [
+                {
+                    btn: document.getElementById('btn-sound'),
+                    icon: document.getElementById('icon-sound'),
+                    label: document.getElementById('sound-status-label'),
+                    padClass: 'flex px-2.5 py-2'
+                },
+                {
+                    btn: document.getElementById('btn-sound-mobile'),
+                    icon: document.getElementById('icon-sound-mobile'),
+                    label: document.getElementById('sound-status-label-mobile'),
+                    padClass: 'flex px-2.5 py-1.5'
+                }
+            ];
+
+            if (soundEnabled) {
+                mobileAudioUnlocked = false;
+                unlockMobileAudio();
+                targets.forEach(t => {
+                    if (t.btn) t.btn.className = `${t.padClass} tactile-key items-center gap-1.5 rounded-xl bg-zinc-800/90 hover:bg-zinc-700/90 border border-zinc-700 text-brand-400 transition shrink-0`;
+                    if (t.icon) t.icon.setAttribute('data-lucide', 'volume-2');
+                    if (t.label) t.label.textContent = 'SFX';
+                });
+                playPopSound();
+                showToast('Đã bật hiệu ứng âm thanh 🔊');
+            } else {
+                targets.forEach(t => {
+                    if (t.btn) t.btn.className = `${t.padClass} tactile-key items-center gap-1.5 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-500 transition shrink-0`;
+                    if (t.icon) t.icon.setAttribute('data-lucide', 'volume-x');
+                    if (t.label) t.label.textContent = 'MUTE';
+                });
+                showToast('Đã tắt âm thanh 🔇');
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function playTickSound(freq = 560, duration = 0.035, type = 'triangle') {
+            if (!soundEnabled) return;
+            playHtmlAudioVoice('tick');
+
+            const ctx = ensureAudioContext();
+            if (!ctx || ctx.state !== 'running') return;
+            try {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(Math.max(120, freq * 0.6), ctx.currentTime + duration);
+
+                gain.gain.setValueAtTime(0.14, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        function playPopSound() {
+            if (!soundEnabled) return;
+            playHtmlAudioVoice('pop');
+
+            const ctx = ensureAudioContext();
+            if (!ctx || ctx.state !== 'running') return;
+            try {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(680, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(420, ctx.currentTime + 0.045);
+
+                gain.gain.setValueAtTime(0.15, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.045);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.045);
+            } catch (e) {}
+        }
+
+        function playLeverSound() {
+            if (!soundEnabled) return;
+            playHtmlAudioVoice('lever');
+
+            const ctx = ensureAudioContext();
+            if (!ctx || ctx.state !== 'running') return;
+            try {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(160, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(520, ctx.currentTime + 0.16);
+
+                gain.gain.setValueAtTime(0.14, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.18);
+            } catch (e) {}
+        }
+
+        function playEliminateSound() {
+            if (!soundEnabled) return;
+            playHtmlAudioVoice('eliminate');
+
+            const ctx = ensureAudioContext();
+            if (!ctx || ctx.state !== 'running') return;
+            try {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(340, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(140, ctx.currentTime + 0.14);
+
+                gain.gain.setValueAtTime(0.14, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.15);
+            } catch (e) {}
+        }
+
+        function playWinSound() {
+            if (!soundEnabled) return;
+            playHtmlAudioVoice('win');
+
+            const ctx = ensureAudioContext();
+            if (!ctx || ctx.state !== 'running') return;
+            const notes = [523.25, 659.25, 783.99, 1046.5];
+            notes.forEach((freq, idx) => {
+                setTimeout(() => {
+                    try {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+
+                        gain.gain.setValueAtTime(0.16, ctx.currentTime);
+                        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
+
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start();
+                        osc.stop(ctx.currentTime + 0.28);
+                    } catch (e) {}
+                }, idx * 85);
+            });
+        }
+
+        function loadData() {
+            try {
+                const savedFoodsRaw = localStorage.getItem(STORAGE_KEY_FOODS);
+                if (savedFoodsRaw) {
+                    const parsed = JSON.parse(savedFoodsRaw);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        const customItems = parsed.filter(f => f.custom);
+                        const savedMap = new Map(parsed.map(f => [f.name.toLowerCase(), f]));
+
+                        const mergedDefaults = RAW_FOODS.map((raw, idx) => {
+                            const existing = savedMap.get(raw.name.toLowerCase());
+                            return {
+                                id: existing ? existing.id : 'def_' + idx,
+                                name: raw.name,
+                                cat: raw.cat,
+                                emoji: raw.emoji,
+                                active: existing ? existing.active !== false : true,
+                                fav: existing ? Boolean(existing.fav) : false,
+                                custom: false
+                            };
+                        });
+
+                        foods = [...customItems, ...mergedDefaults];
+                    }
+                }
+            } catch (e) {
+                console.warn('Lỗi đọc dữ liệu món ăn:', e);
+            }
+
+            if (foods.length === 0) {
+                foods = RAW_FOODS.map((raw, idx) => ({
+                    id: 'def_' + idx,
+                    name: raw.name,
+                    cat: raw.cat,
+                    emoji: raw.emoji,
+                    active: true,
+                    fav: false,
+                    custom: false
+                }));
+            }
+
+            try {
+                const savedHistoryRaw = localStorage.getItem(STORAGE_KEY_HISTORY);
+                if (savedHistoryRaw) {
+                    const parsedHist = JSON.parse(savedHistoryRaw);
+                    if (Array.isArray(parsedHist)) {
+                        historyList = parsedHist;
+                    }
+                }
+            } catch (e) {
+                historyList = [];
+            }
+
+            updatePoolBadges();
+        }
+
+        function saveFoods(skipCloudPush = false) {
+            localStorage.setItem(STORAGE_KEY_FOODS, JSON.stringify(foods));
+            updatePoolBadges();
+            if (!skipCloudPush && currentRoomCode && !isApplyingRemoteUpdate) {
+                pushCurrentStateToRoom();
+            }
+        }
+
+        function saveHistory() {
+            localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(historyList));
+            renderHistory();
+        }
+
+        // =========================================================================
+        // 2B. HỆ THỐNG ĐỒNG BỘ PHÒNG CHUNG REAL-TIME & XUẤT/NHẬP MÃ
+        // =========================================================================
+        function buildSyncPayload() {
+            const customFoods = foods.filter(f => f.custom);
+            const favNames = foods.filter(f => f.fav && !f.custom).map(f => f.name);
+            const disabledNames = foods.filter(f => !f.active && !f.custom).map(f => f.name);
+
+            return {
+                customFoods,
+                favNames,
+                disabledNames,
+                updatedAt: Date.now(),
+                updatedBy: deviceId
+            };
+        }
+
+        async function pushCurrentStateToRoom() {
+            if (!currentRoomCode || !window.CloudSyncEngine || !window.CloudSyncEngine.isReady) return;
+            try {
+                await window.CloudSyncEngine.pushState(currentRoomCode, buildSyncPayload());
+                const timeStr = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                const label = document.getElementById('sync-last-updated');
+                if (label) label.textContent = `Đã đồng bộ lên đám mây lúc ${timeStr}`;
+            } catch (e) {
+                console.error('Lỗi đẩy dữ liệu phòng:', e);
+            }
+        }
+
+        function applyRemoteRoomData(data) {
+            if (!data) return;
+            isApplyingRemoteUpdate = true;
+            try {
+                const remoteCustom = Array.isArray(data.customFoods) ? data.customFoods : [];
+                const remoteFavSet = new Set(Array.isArray(data.favNames) ? data.favNames : []);
+                const remoteDisabledSet = new Set(Array.isArray(data.disabledNames) ? data.disabledNames : []);
+
+                const defaultItems = foods
+                    .filter(f => !f.custom)
+                    .map(f => ({
+                        ...f,
+                        fav: remoteFavSet.has(f.name),
+                        active: !remoteDisabledSet.has(f.name)
+                    }));
+
+                foods = [...remoteCustom, ...defaultItems];
+                saveFoods(true);
+
+                if (!document.getElementById('view-list').classList.contains('hidden')) {
+                    renderFoodListManager();
+                }
+                updateFavButtonUI();
+
+                const timeStr = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                const label = document.getElementById('sync-last-updated');
+                if (label) label.textContent = `Đã cập nhật tự động lúc ${timeStr}`;
+
+                if (data.updatedBy && data.updatedBy !== deviceId) {
+                    playPopSound();
+                    showToast('Người yêu vừa cập nhật danh sách món ăn! 💕', 'success');
+                }
+            } finally {
+                isApplyingRemoteUpdate = false;
+            }
+        }
+
+        function updateSyncUIState() {
+            const dot = document.getElementById('sync-status-dot');
+            const badge = document.getElementById('cloud-sync-badge');
+            const discPanel = document.getElementById('sync-disconnected-panel');
+            const connPanel = document.getElementById('sync-connected-panel');
+            const codeDisplay = document.getElementById('active-room-code-display');
+
+            if (currentRoomCode) {
+                if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]';
+                if (badge) {
+                    badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-bold text-xs mb-1.5';
+                    badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span><span>Đang đồng bộ thời gian thực</span>';
+                }
+                if (discPanel) discPanel.classList.add('hidden');
+                if (connPanel) connPanel.classList.remove('hidden');
+                if (codeDisplay) codeDisplay.textContent = currentRoomCode;
+            } else {
+                if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-zinc-600';
+                if (badge) {
+                    badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-800 border border-zinc-700 text-zinc-400 font-bold text-xs mb-1.5';
+                    badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-zinc-500"></span><span>Chế độ cá nhân (Chưa ghép đôi)</span>';
+                }
+                if (discPanel) discPanel.classList.remove('hidden');
+                if (connPanel) connPanel.classList.add('hidden');
+            }
+        }
+
+        async function createCoupleRoom() {
+            playPopSound();
+            if (!navigator.onLine) {
+                showToast('Thiết bị đang ngoại tuyến (Offline). Hãy dùng Mã Chia Sẻ bên dưới hoặc kết nối mạng!', 'error');
+                return;
+            }
+            if (!window.CloudSyncEngine || !window.CloudSyncEngine.isReady) {
+                showToast('Kết nối đám mây chưa sẵn sàng trên môi trường này, hãy dùng Mã Chia Sẻ bên dưới!', 'error');
+                return;
+            }
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let code = '';
+            for (let i = 0; i < 6; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            currentRoomCode = code;
+            localStorage.setItem(STORAGE_KEY_ROOM, code);
+            updateSyncUIState();
+
+            await pushCurrentStateToRoom();
+            window.CloudSyncEngine.subscribeRoom(code, applyRemoteRoomData);
+            playWinSound();
+            showToast(`Đã tạo phòng chung: ${code}! Gửi mã này cho người yêu nhé 💕`, 'success');
+        }
+
+        async function joinCoupleRoom(e) {
+            e.preventDefault();
+            playPopSound();
+            if (!navigator.onLine) {
+                showToast('Thiết bị đang ngoại tuyến (Offline). Hãy dùng Mã Chia Sẻ bên dưới hoặc kết nối mạng!', 'error');
+                return;
+            }
+            const input = document.getElementById('input-room-code');
+            const code = (input ? input.value : '').toUpperCase().trim().replace(/[^A-Z0-9]/g, '');
+            if (code.length < 4) {
+                showToast('Vui lòng nhập mã phòng hợp lệ (từ 4–6 ký tự)!', 'error');
+                return;
+            }
+            if (!window.CloudSyncEngine || !window.CloudSyncEngine.isReady) {
+                showToast('Kết nối đám mây chưa sẵn sàng, hãy dùng Mã Chia Sẻ bên dưới!', 'error');
+                return;
+            }
+
+            const exists = await window.CloudSyncEngine.checkRoomExists(code);
+            if (!exists) {
+                showToast(`Không tìm thấy phòng "${code}". Hãy kiểm tra lại mã nhé!`, 'error');
+                return;
+            }
+
+            currentRoomCode = code;
+            localStorage.setItem(STORAGE_KEY_ROOM, code);
+            if (input) input.value = '';
+            updateSyncUIState();
+
+            window.CloudSyncEngine.subscribeRoom(code, applyRemoteRoomData);
+            playWinSound();
+            showToast(`Đã ghép đôi vào phòng ${code} thành công! 💕`, 'success');
+        }
+
+        function leaveCoupleRoom() {
+            playEliminateSound();
+            if (window.CloudSyncEngine) window.CloudSyncEngine.leave();
+            currentRoomCode = '';
+            localStorage.removeItem(STORAGE_KEY_ROOM);
+            updateSyncUIState();
+            showToast('Đã rời khỏi phòng chung, quay về chế độ cá nhân');
+        }
+
+        function copyTextToClipboard(text, successMsg) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => {
+                    playPopSound();
+                    showToast(successMsg, 'success');
+                }).catch(() => {
+                    fallbackCopyText(text, successMsg);
+                });
+            } else {
+                fallbackCopyText(text, successMsg);
+            }
+        }
+
+        function fallbackCopyText(text, successMsg) {
+            const tempInput = document.createElement('textarea');
+            tempInput.value = text;
+            tempInput.style.position = 'fixed';
+            tempInput.style.opacity = '0';
+            document.body.appendChild(tempInput);
+            tempInput.focus();
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            playPopSound();
+            showToast(successMsg, 'success');
+        }
+
+        function copyRoomCode() {
+            if (!currentRoomCode) return;
+            copyTextToClipboard(currentRoomCode, `Đã sao chép mã phòng: ${currentRoomCode}`);
+        }
+
+        function copyRoomInviteLink() {
+            if (!currentRoomCode) return;
+            const url = new URL(window.location.href);
+            url.searchParams.set('room', currentRoomCode);
+            copyTextToClipboard(url.toString(), 'Đã sao chép đường link mời vào phòng!');
+        }
+
+        function generateExportCode() {
+            const payload = {
+                c: foods.filter(f => f.custom).map(f => ({ n: f.name, t: f.cat, e: f.emoji })),
+                f: foods.filter(f => f.fav && !f.custom).map(f => f.name)
+            };
+            const jsonStr = JSON.stringify(payload);
+            const encoded = btoa(unescape(encodeURIComponent(jsonStr)));
+            copyTextToClipboard(encoded, 'Đã tạo & sao chép Mã Chia Sẻ! Hãy dán gửi cho người yêu.');
+        }
+
+        function applyImportCode() {
+            const input = document.getElementById('import-share-code');
+            const raw = (input ? input.value : '').trim();
+            if (!raw) {
+                showToast('Hãy dán đoạn mã chia sẻ vào ô trước khi bấm Nhập!', 'error');
+                return;
+            }
+            try {
+                const decodedStr = decodeURIComponent(escape(atob(raw)));
+                const parsed = JSON.parse(decodedStr);
+                let addedCount = 0;
+
+                if (Array.isArray(parsed.c)) {
+                    parsed.c.forEach((item, idx) => {
+                        if (!item || !item.n) return;
+                        const exists = foods.some(f => f.name.toLowerCase() === item.n.toLowerCase());
+                        if (!exists) {
+                            foods.unshift({
+                                id: 'custom_imp_' + Date.now() + '_' + idx,
+                                name: item.n,
+                                cat: ['an_ngay', 'an_toi', 'trang_mieng'].includes(item.t) ? item.t : 'an_ngay',
+                                emoji: item.e || '🍽️',
+                                active: true,
+                                fav: true,
+                                custom: true
+                            });
+                            addedCount++;
+                        }
+                    });
+                }
+
+                if (Array.isArray(parsed.f)) {
+                    const favSet = new Set(parsed.f.map(s => s.toLowerCase()));
+                    foods.forEach(f => {
+                        if (favSet.has(f.name.toLowerCase())) {
+                            f.fav = true;
+                        }
+                    });
+                }
+
+                saveFoods();
+                if (input) input.value = '';
+                playWinSound();
+                showToast(`Đã đồng bộ xong! Thêm ${addedCount} món tự thêm & cập nhật món yêu thích 💕`, 'success');
+            } catch (err) {
+                showToast('Mã chia sẻ không hợp lệ hoặc bị thiếu ký tự!', 'error');
+            }
+        }
+
+        // =========================================================================
+        // 3. THÔNG BÁO TOAST & TIỆN ÍCH CHUNG
+        // =========================================================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgClass = type === 'success' ? 'bg-emerald-600 text-white' :
+                            type === 'error' ? 'bg-rose-600 text-white' :
+                            'bg-slate-800 text-white';
+
+            toast.className = `${bgClass} px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-semibold text-center animate-pop-in pointer-events-auto`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-8px)';
+                toast.style.transition = 'all 0.25s ease';
+                setTimeout(() => toast.remove(), 250);
+            }, 2500);
+        }
+
+        function getFilteredPool() {
+            return foods.filter(f => {
+                if (!f.active) return false;
+                if (selectedSections.includes('all')) return true;
+
+                return selectedSections.some(sec => {
+                    if (sec === 'fav') return f.fav;
+                    return f.cat === sec;
+                });
+            });
+        }
+
+        function getCategoryMeta(catId) {
+            return CATEGORIES.find(c => c.id === catId) || { id: catId, name: 'Món ngon', emoji: '🍽️' };
+        }
+
+        function updatePoolBadges() {
+            const totalActive = foods.filter(f => f.active).length;
+            const badgeEl = document.getElementById('active-count-badge');
+            if (badgeEl) badgeEl.textContent = totalActive;
+
+            const pool = getFilteredPool();
+            const infoEl = document.getElementById('filtered-pool-info');
+            if (infoEl) infoEl.textContent = `Đang chọn: ${pool.length} món`;
+        }
+
+        // =========================================================================
+        // 4. ĐIỀU HƯỚNG TAB & BỘ LỌC SECTION
+        // =========================================================================
+        function switchTab(tabName) {
+            playPopSound();
+            ['spin', 'rule521', 'list', 'sync'].forEach(t => {
+                const view = document.getElementById(`view-${t}`);
+                const btn = document.getElementById(`tab-${t}`);
+                if (t === tabName) {
+                    view.classList.remove('hidden');
+                    btn.className = 'tab-btn flex items-center justify-center gap-1 py-1.5 px-1.5 sm:px-3.5 rounded-lg font-display font-bold text-[11px] sm:text-xs bg-zinc-800 text-brand-400 border border-zinc-700/80 transition-all whitespace-nowrap';
+                } else {
+                    view.classList.add('hidden');
+                    btn.className = 'tab-btn flex items-center justify-center gap-1 py-1.5 px-1.5 sm:px-3.5 rounded-lg font-display font-bold text-[11px] sm:text-xs text-zinc-400 hover:text-zinc-200 transition-all whitespace-nowrap';
+                }
+            });
+
+            const filterBar = document.getElementById('category-filter-bar');
+            if (tabName === 'list' || tabName === 'sync') {
+                filterBar.classList.add('hidden');
+                if (tabName === 'list') renderFoodListManager();
+                if (tabName === 'sync') updateSyncUIState();
+            } else {
+                filterBar.classList.remove('hidden');
+                if (tabName === 'rule521' && cards521.length === 0) {
+                    initRule521();
+                }
+            }
+        }
+
+        function renderCategoryPills() {
+            const container = document.getElementById('category-pills');
+            if (!container) return;
+
+            container.innerHTML = CATEGORIES.map(cat => {
+                const isSelected = selectedSections.includes(cat.id);
+                const btnStyle = isSelected
+                    ? 'bg-brand-500 text-white border-brand-400 shadow-lg shadow-brand-500/25'
+                    : 'bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border-zinc-800';
+
+                return `
+                    <button onclick="toggleSectionFilter('${cat.id}')" class="tactile-key shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition-all ${btnStyle}">
+                        <span>${cat.emoji}</span>
+                        <span>${cat.name}</span>
+                    </button>
+                `;
+            }).join('');
+
+            updatePoolBadges();
+        }
+
+        function toggleSectionFilter(catId) {
+            playPopSound();
+            if (catId === 'all') {
+                selectedSections = ['all'];
+            } else {
+                selectedSections = selectedSections.filter(id => id !== 'all');
+                if (selectedSections.includes(catId)) {
+                    selectedSections = selectedSections.filter(id => id !== catId);
+                    if (selectedSections.length === 0) {
+                        selectedSections = ['all'];
+                    }
+                } else {
+                    selectedSections.push(catId);
+                }
+            }
+            renderCategoryPills();
+        }
+
+        function triggerConfetti() {
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 70,
+                    spread: 65,
+                    origin: { y: 0.6 },
+                    colors: ['#ff5e3a', '#fbbf24', '#34d399', '#38bdf8']
+                });
+            }
+        }
+
+        // =========================================================================
+        // 5. CỖ MÁY QUAY SLOT RANDOM 1 MÓN
+        // =========================================================================
+        function updateSlotDisplay(food, isFinal = false) {
+            const pool = getFilteredPool();
+            const catMeta = getCategoryMeta(food.cat);
+
+            const catEmojiEl = document.getElementById('slot-category-emoji');
+            const catLabelEl = document.getElementById('slot-category-label');
+            const emojiEl = document.getElementById('slot-emoji');
+            const nameEl = document.getElementById('slot-food-name');
+            const subEl = document.getElementById('slot-food-sub');
+            const prevEl = document.getElementById('slot-prev-item');
+            const nextEl = document.getElementById('slot-next-item');
+            const centerBox = document.getElementById('slot-center-box');
+
+            if (catEmojiEl) catEmojiEl.textContent = catMeta.emoji;
+            if (catLabelEl) catLabelEl.textContent = isFinal ? `chốt đơn: ${catMeta.name}` : `đang quay: ${catMeta.name}...`;
+            if (emojiEl) emojiEl.textContent = food.emoji;
+            if (nameEl) nameEl.textContent = food.name;
+
+            if (pool.length > 1 && prevEl && nextEl) {
+                const prevItem = pool[Math.floor(Math.random() * pool.length)];
+                const nextItem = pool[Math.floor(Math.random() * pool.length)];
+                prevEl.textContent = `${prevItem.emoji} ${prevItem.name}`;
+                nextEl.textContent = `${nextItem.emoji} ${nextItem.name}`;
+            }
+
+            if (isFinal) {
+                if (subEl) subEl.textContent = `section: ${catMeta.name.toLowerCase()} • ${catMeta.desc.toLowerCase()}`;
+                if (centerBox) {
+                    centerBox.classList.remove('spinning-blur');
+                    centerBox.classList.add('border-brand-500', 'bg-brand-500/10');
+                }
+                if (emojiEl) {
+                    emojiEl.classList.add('scale-110');
+                    setTimeout(() => emojiEl.classList.remove('scale-110'), 300);
+                }
+            } else {
+                if (subEl) subEl.textContent = 'đang lật tìm chân ái cho hai bạn...';
+                if (centerBox) {
+                    centerBox.classList.add('spinning-blur');
+                    centerBox.classList.remove('border-brand-500', 'bg-brand-500/10');
+                }
+            }
+        }
+
+        function animateMachineLeds(step, isDone = false) {
+            const leds = document.querySelectorAll('.machine-led');
+            if (!leds.length) return;
+            leds.forEach((led, idx) => {
+                if (isDone) {
+                    led.className = 'machine-led w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]';
+                } else {
+                    const activeIdx = step % leds.length;
+                    led.className = idx === activeIdx
+                        ? 'machine-led w-2 h-2 rounded-full bg-brand-400 shadow-[0_0_10px_#ff5e3a]'
+                        : 'machine-led w-2 h-2 rounded-full bg-zinc-700';
+                }
+            });
+        }
+
+        function startSlotSpin() {
+            if (isSpinning) return;
+            unlockMobileAudio();
+
+            let pool = getFilteredPool();
+            if (pool.length === 0) {
+                selectedSections = ['all'];
+                renderCategoryPills();
+                pool = getFilteredPool();
+                if (pool.length === 0) {
+                    showToast('Danh sách món đang trống, hãy bật lại món trong Kho Món!', 'error');
+                    return;
+                }
+                showToast('Chưa có món Yêu thích, hệ thống tự chuyển sang Tất cả món!');
+            }
+
+            isSpinning = true;
+            playLeverSound();
+
+            const slotCard = document.getElementById('slot-card');
+            const winnerActions = document.getElementById('winner-actions');
+            const btnSpin = document.getElementById('btn-spin-now');
+            const btnSpinText = document.getElementById('btn-spin-text');
+
+            if (slotCard) slotCard.classList.remove('winner-glow');
+            if (winnerActions) winnerActions.classList.add('hidden');
+            if (btnSpin) btnSpin.classList.add('opacity-80', 'cursor-wait');
+            if (btnSpinText) btnSpinText.textContent = 'đang quay chọn món...';
+
+            let candidatePool = pool;
+            if (currentWinner && pool.length > 1) {
+                candidatePool = pool.filter(f => f.id !== currentWinner.id);
+            }
+            const chosenFood = candidatePool[Math.floor(Math.random() * candidatePool.length)];
+
+            const totalSteps = 26;
+            let currentStep = 0;
+
+            function runStep() {
+                try {
+                    currentStep++;
+                    animateMachineLeds(currentStep, false);
+
+                    if (currentStep < totalSteps) {
+                        const randomPreview = pool[Math.floor(Math.random() * pool.length)];
+                        updateSlotDisplay(randomPreview, false);
+
+                        const pitch = 440 + (currentStep * 12);
+                        playTickSound(pitch, 0.032, 'triangle');
+
+                        const progress = currentStep / totalSteps;
+                        const delay = progress < 0.65
+                            ? 45
+                            : Math.round(55 + Math.pow((progress - 0.65) * 2.8, 2) * 180);
+
+                        setTimeout(runStep, delay);
+                    } else {
+                        currentWinner = chosenFood;
+                        updateSlotDisplay(chosenFood, true);
+                        updateFavButtonUI();
+                        animateMachineLeds(0, true);
+
+                        if (slotCard) slotCard.classList.add('winner-glow');
+                        if (winnerActions) winnerActions.classList.remove('hidden');
+                        if (btnSpin) btnSpin.classList.remove('opacity-80', 'cursor-wait');
+                        if (btnSpinText) btnSpinText.textContent = 'quay lại món khác';
+
+                        isSpinning = false;
+                        playWinSound();
+                        triggerConfetti();
+                        addToHistory(chosenFood);
+                    }
+                } catch (err) {
+                    console.error(err);
+                    isSpinning = false;
+                    if (btnSpin) btnSpin.classList.remove('opacity-80', 'cursor-wait');
+                    if (btnSpinText) btnSpinText.textContent = 'quay ngẫu nhiên 1 món';
+                }
+            }
+
+            runStep();
+        }
+
+        function acceptWinner() {
+            if (!currentWinner) return;
+            playWinSound();
+            triggerConfetti();
+            showToast(`Đã chốt đơn: ${currentWinner.emoji} ${currentWinner.name}! Lên xe thôi!`, 'success');
+        }
+
+        function searchMaps() {
+            if (!currentWinner) return;
+            playPopSound();
+            if (!navigator.onLine) {
+                showToast('Cần kết nối Internet để mở tìm quán trên Google Maps!', 'error');
+                return;
+            }
+            const query = encodeURIComponent(`${currentWinner.name} gần đây`);
+            window.open(`https://www.google.com/maps/search/?api=1&query=${query}`, '_blank');
+        }
+
+        function toggleFavoriteCurrent() {
+            if (!currentWinner) return;
+            const target = foods.find(f => f.id === currentWinner.id);
+            if (target) {
+                target.fav = !target.fav;
+                saveFoods();
+                updateFavButtonUI();
+                playPopSound();
+                showToast(target.fav ? `Đã thêm "${target.name}" vào Yêu thích ❤️` : `Đã bỏ khỏi Yêu thích`);
+            }
+        }
+
+        function updateFavButtonUI() {
+            if (!currentWinner) return;
+            const target = foods.find(f => f.id === currentWinner.id);
+            const btn = document.getElementById('btn-fav-current');
+            if (!btn || !target) return;
+
+            if (target.fav) {
+                btn.className = 'tactile-key p-2.5 rounded-xl bg-rose-500 text-white border border-rose-400 transition';
+            } else {
+                btn.className = 'tactile-key p-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-rose-400 transition';
+            }
+        }
+
+        function addToHistory(food) {
+            historyList = historyList.filter(item => item.id !== food.id);
+            historyList.unshift({
+                id: food.id,
+                name: food.name,
+                emoji: food.emoji,
+                cat: food.cat
+            });
+            if (historyList.length > 8) historyList.pop();
+            saveHistory();
+        }
+
+        function renderHistory() {
+            const container = document.getElementById('history-list');
+            if (!container) return;
+
+            if (historyList.length === 0) {
+                container.innerHTML = '<p class="text-xs text-zinc-500 italic">Chưa có lịch sử quay nào. Hãy thử bấm nút quay ngay nhé!</p>';
+                return;
+            }
+
+            container.innerHTML = historyList.map(item => `
+                <button onclick="selectFromHistory('${item.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-semibold text-zinc-300 transition active:scale-95">
+                    <span>${item.emoji}</span>
+                    <span>${item.name}</span>
+                </button>
+            `).join('');
+        }
+
+        function selectFromHistory(foodId) {
+            const found = foods.find(f => f.id === foodId);
+            if (!found) return;
+            playPopSound();
+            currentWinner = found;
+            updateSlotDisplay(found, true);
+            updateFavButtonUI();
+            document.getElementById('slot-card').classList.add('winner-glow');
+            document.getElementById('winner-actions').classList.remove('hidden');
+        }
+
+        function clearHistory() {
+            playPopSound();
+            historyList = [];
+            saveHistory();
+            showToast('Đã xóa lịch sử quay gần đây');
+        }
+
+        // =========================================================================
+        // 6. CHẾ ĐỘ QUY TẮC 5 - 2 - 1 (CÓ HIỆU ỨNG CHIA BÀI & QUAY CHỐT HẠ)
+        // =========================================================================
+        function initRule521() {
+            if (isRule521Busy) return;
+            unlockMobileAudio();
+            isRule521Busy = true;
+
+            let pool = getFilteredPool();
+            if (pool.length < 5) {
+                selectedSections = ['all'];
+                renderCategoryPills();
+                pool = getFilteredPool();
+                showToast('Nhóm hiện tại có ít hơn 5 món, tự động lấy từ Tất cả món!');
+            }
+
+            const shuffled = [...pool].sort(() => Math.random() - 0.5).slice(0, 5);
+            cards521 = shuffled.map(f => ({
+                ...f,
+                eliminated: false,
+                chosenFinal: false
+            }));
+
+            shouldAnimateDeal521 = true;
+            renderRule521();
+            shouldAnimateDeal521 = false;
+
+            cards521.forEach((_, idx) => {
+                setTimeout(() => {
+                    playTickSound(440 + idx * 55, 0.04, 'triangle');
+                    if (idx === cards521.length - 1) {
+                        isRule521Busy = false;
+                    }
+                }, idx * 75);
+            });
+        }
+
+        function toggleCard521(index) {
+            if (isRule521Busy) return;
+            const remaining = cards521.filter(c => !c.eliminated);
+            const hasWinner = cards521.some(c => c.chosenFinal);
+
+            if (hasWinner) return;
+
+            if (remaining.length > 2) {
+                cards521[index].eliminated = !cards521[index].eliminated;
+                if (cards521[index].eliminated) {
+                    playEliminateSound();
+                } else {
+                    playPopSound();
+                }
+                renderRule521();
+            } else if (remaining.length === 2) {
+                if (cards521[index].eliminated) return;
+                cards521.forEach((c, idx) => {
+                    if (idx === index) {
+                        c.chosenFinal = true;
+                    } else if (!c.eliminated) {
+                        c.eliminated = true;
+                    }
+                });
+                playWinSound();
+                triggerConfetti();
+                addToHistory(cards521[index]);
+                renderRule521();
+                showToast(`Chốt đơn: ${cards521[index].emoji} ${cards521[index].name}!`, 'success');
+            }
+        }
+
+        function autoPickFinalFromTwo() {
+            if (isRule521Busy) return;
+            unlockMobileAudio();
+            const remainingIndices = cards521
+                .map((c, idx) => (!c.eliminated ? idx : -1))
+                .filter(idx => idx !== -1);
+
+            if (remainingIndices.length !== 2) return;
+
+            isRule521Busy = true;
+            const btnFinal = document.getElementById('btn-final-521');
+            const title = document.getElementById('step-title');
+            if (btnFinal) btnFinal.classList.add('opacity-70', 'cursor-wait');
+            if (title) title.textContent = 'Đang quay chốt hạ giữa 2 món cuối...';
+
+            const finalChosenIdx = remainingIndices[Math.floor(Math.random() * 2)];
+            const totalTicks = 16;
+            let tick = 0;
+
+            function spinBetweenTwo() {
+                tick++;
+                const activeIdx = remainingIndices[tick % 2];
+                const cardEls = document.querySelectorAll('.card-521-item');
+
+                cardEls.forEach((el, idx) => {
+                    if (idx === activeIdx) {
+                        el.classList.add('roulette-highlight');
+                    } else {
+                        el.classList.remove('roulette-highlight');
+                    }
+                });
+
+                playTickSound(520 + tick * 18, 0.035, 'triangle');
+
+                if (tick < totalTicks) {
+                    const delay = tick < 10 ? 75 : 75 + Math.pow(tick - 9, 2) * 28;
+                    setTimeout(spinBetweenTwo, delay);
+                } else {
+                    cardEls.forEach((el, idx) => {
+                        if (idx === finalChosenIdx) el.classList.add('roulette-highlight');
+                        else el.classList.remove('roulette-highlight');
+                    });
+
+                    setTimeout(() => {
+                        isRule521Busy = false;
+                        if (btnFinal) btnFinal.classList.remove('opacity-70', 'cursor-wait');
+                        toggleCard521(finalChosenIdx);
+                    }, 260);
+                }
+            }
+
+            spinBetweenTwo();
+        }
+
+        function renderRule521() {
+            const container = document.getElementById('cards-521-container');
+            const badge = document.getElementById('step-badge');
+            const title = document.getElementById('step-title');
+            const desc = document.getElementById('step-desc');
+            const counter = document.getElementById('counter-521');
+            const btnFinal = document.getElementById('btn-final-521');
+
+            const remaining = cards521.filter(c => !c.eliminated);
+            const winner = cards521.find(c => c.chosenFinal);
+
+            if (winner) {
+                badge.textContent = 'HOÀN THÀNH • ĐÃ CHỐT ĐƠN!';
+                badge.className = 'inline-block px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-bold text-xs mb-1.5';
+                title.textContent = `Hôm nay đi ăn: ${winner.emoji} ${winner.name}`;
+                desc.innerHTML = 'Quyết định công bằng tuyệt đối cho cả hai! Bấm <strong>Bốc 5 món mới</strong> nếu muốn chơi lại.';
+                counter.textContent = 'Đã chọn được món ăn cuối cùng!';
+                btnFinal.classList.add('hidden');
+            } else if (remaining.length > 2) {
+                const needToRemove = remaining.length - 2;
+                badge.textContent = 'BƯỚC 1 / 2 • BẠN GÁI LOẠI MÓN';
+                badge.className = 'inline-block px-3 py-1 rounded-full bg-brand-500/15 border border-brand-500/30 text-brand-400 font-bold text-xs mb-1.5';
+                title.textContent = `Bạn gái bấm bỏ đi ${needToRemove} món nữa`;
+                desc.innerHTML = 'Chạm vào món không thích để gạch bỏ (giữ lại đúng <strong class="text-brand-400">2 món</strong>).';
+                counter.textContent = `Còn lại: ${remaining.length} / 5 món`;
+                btnFinal.classList.add('hidden');
+            } else if (remaining.length === 2) {
+                badge.textContent = 'BƯỚC 2 / 2 • BẠN TRAI CHỐT HẠ';
+                badge.className = 'inline-block px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-400 font-bold text-xs mb-1.5';
+                title.textContent = 'Còn 2 món cuối cùng — Bạn trai chọn 1 món!';
+                desc.innerHTML = 'Chạm trực tiếp vào <strong>1 trong 2 món</strong> bên dưới hoặc bấm quay chốt hạ.';
+                counter.textContent = 'Đang phân vân 2 món cuối';
+                btnFinal.classList.remove('hidden');
+            }
+
+            container.innerHTML = cards521.map((card, idx) => {
+                const catMeta = getCategoryMeta(card.cat);
+                const dealAnimClass = shouldAnimateDeal521 ? 'card-deal-in' : '';
+                const dealDelayStyle = shouldAnimateDeal521 ? `style="animation-delay: ${idx * 70}ms"` : '';
+
+                if (card.chosenFinal) {
+                    return `
+                        <div class="card-521-item p-4 rounded-2xl bg-emerald-950/50 border-2 border-emerald-500 flex items-center justify-between shadow-lg shadow-emerald-950/40 animate-pop-in">
+                            <div class="flex items-center gap-3">
+                                <span class="text-3xl">${card.emoji}</span>
+                                <div>
+                                    <div class="font-display font-extrabold text-base sm:text-lg text-white">${card.name}</div>
+                                    <div class="text-xs font-semibold text-emerald-400">${catMeta.emoji} ${catMeta.name}</div>
+                                </div>
+                            </div>
+                            <button onclick="window.open('https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(card.name + ' gần đây')}', '_blank')" class="tactile-key px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1.5 transition">
+                                <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                                <span>Tìm quán</span>
+                            </button>
+                        </div>
+                    `;
+                }
+
+                if (card.eliminated) {
+                    return `
+                        <button onclick="toggleCard521(${idx})" class="card-521-item w-full p-3 rounded-2xl bg-zinc-900/40 border border-zinc-800/50 flex items-center justify-between opacity-45 scale-[0.98] transition-all duration-200 text-left">
+                            <div class="flex items-center gap-3">
+                                <span class="text-xl grayscale">${card.emoji}</span>
+                                <span class="font-medium text-xs sm:text-sm text-zinc-500 line-through">${card.name}</span>
+                            </div>
+                            <span class="text-[11px] font-bold text-zinc-500 px-2.5 py-1 rounded-lg bg-zinc-800/80">Đã loại ↩</span>
+                        </button>
+                    `;
+                }
+
+                const isFinalTwo = remaining.length === 2;
+                const actionLabel = isFinalTwo ? 'Chốt món này ✓' : 'Bấm để loại ✕';
+                const cardStyle = isFinalTwo
+                    ? 'bg-amber-950/30 border-2 border-amber-500/80 hover:bg-amber-900/30'
+                    : 'bg-zinc-900 border-2 border-zinc-800 hover:border-brand-500/70 hover:bg-zinc-800/80';
+
+                return `
+                    <button onclick="toggleCard521(${idx})" ${dealDelayStyle} class="card-521-item ${dealAnimClass} w-full p-3.5 sm:p-4 rounded-2xl ${cardStyle} flex items-center justify-between transition-all duration-200 active:scale-[0.99] text-left">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl sm:text-3xl">${card.emoji}</span>
+                            <div>
+                                <div class="font-display font-bold text-sm sm:text-base text-zinc-100">${card.name}</div>
+                                <div class="text-[11px] font-medium text-zinc-500">${catMeta.emoji} ${catMeta.name}</div>
+                            </div>
+                        </div>
+                        <span class="shrink-0 text-xs font-bold px-3 py-1.5 rounded-xl ${isFinalTwo ? 'bg-amber-500 text-zinc-950' : 'bg-rose-500/15 border border-rose-500/30 text-rose-400'}">
+                            ${actionLabel}
+                        </span>
+                    </button>
+                `;
+            }).join('');
+
+            if (window.lucide) lucide.createIcons();
+        }
+
+        // =========================================================================
+        // 7. QUẢN LÝ KHO MÓN & THÊM MÓN MỚI
+        // =========================================================================
+        function pickFoodEmoji(emoji) {
+            playPopSound();
+            const input = document.getElementById('new-food-emoji');
+            if (input) input.value = emoji;
+        }
+
+        function handleAddNewFood(e) {
+            e.preventDefault();
+            const nameInput = document.getElementById('new-food-name');
+            const emojiInput = document.getElementById('new-food-emoji');
+            const catSelect = document.getElementById('new-food-cat');
+            const favCheck = document.getElementById('new-food-fav');
+
+            const rawText = nameInput.value.trim();
+            if (!rawText) return;
+
+            const chosenEmoji = (emojiInput && emojiInput.value.trim()) || '🍽️';
+            const chosenCat = catSelect.value;
+            const isFav = favCheck ? favCheck.checked : true;
+
+            const entries = rawText
+                .split(/[,;\n]+/)
+                .map(s => s.trim())
+                .filter(Boolean);
+
+            let addedCount = 0;
+            let skippedCount = 0;
+
+            entries.forEach((foodName, idx) => {
+                const exists = foods.some(f => f.name.toLowerCase() === foodName.toLowerCase());
+                if (exists) {
+                    skippedCount++;
+                    return;
+                }
+
+                foods.unshift({
+                    id: 'custom_' + Date.now() + '_' + idx,
+                    name: foodName,
+                    cat: chosenCat,
+                    emoji: chosenEmoji,
+                    active: true,
+                    fav: isFav,
+                    custom: true
+                });
+                addedCount++;
+            });
+
+            if (addedCount > 0) {
+                saveFoods();
+                nameInput.value = '';
+                playWinSound();
+                renderFoodListManager();
+                const msg = addedCount === 1
+                    ? `Đã thêm "${entries[0]}" vào Kho Món!`
+                    : `Đã thêm ${addedCount} món mới vào Kho Món!`;
+                showToast(msg, 'success');
+            } else if (skippedCount > 0) {
+                showToast('Món này đã có sẵn trong Kho Món rồi!', 'error');
+            }
+        }
+
+        function toggleFoodActive(foodId) {
+            const target = foods.find(f => f.id === foodId);
+            if (!target) return;
+            target.active = !target.active;
+            playPopSound();
+            saveFoods();
+            renderFoodListManager();
+        }
+
+        function toggleFoodFavInList(foodId) {
+            const target = foods.find(f => f.id === foodId);
+            if (!target) return;
+            target.fav = !target.fav;
+            playPopSound();
+            saveFoods();
+            renderFoodListManager();
+        }
+
+        function changeFoodSection(foodId, newCat) {
+            const target = foods.find(f => f.id === foodId);
+            if (!target) return;
+            target.cat = newCat;
+            playPopSound();
+            saveFoods();
+            renderFoodListManager();
+            showToast(`Đã chuyển "${target.name}" sang ${getCategoryMeta(newCat).name}`);
+        }
+
+        function deleteCustomFood(foodId) {
+            const target = foods.find(f => f.id === foodId);
+            if (!target) return;
+            foods = foods.filter(f => f.id !== foodId);
+            playEliminateSound();
+            saveFoods();
+            renderFoodListManager();
+            showToast(`Đã xóa "${target.name}" khỏi kho`);
+        }
+
+        function toggleAllFoods(state) {
+            playPopSound();
+            foods.forEach(f => f.active = state);
+            saveFoods();
+            renderFoodListManager();
+            showToast(state ? 'Đã bật toàn bộ món ăn!' : 'Đã bỏ chọn tất cả món ăn');
+        }
+
+        function resetDefaultFoods() {
+            playPopSound();
+            localStorage.removeItem(STORAGE_KEY_FOODS);
+            loadData();
+            renderFoodListManager();
+            showToast('Đã khôi phục kho món mặc định ban đầu!', 'success');
+        }
+
+        function renderFoodListManager() {
+            const container = document.getElementById('food-manager-list');
+            const searchTerm = (document.getElementById('search-food-input').value || '').toLowerCase().trim();
+            const filterCat = document.getElementById('filter-list-cat').value;
+
+            const filtered = foods.filter(f => {
+                const matchSearch = !searchTerm || f.name.toLowerCase().includes(searchTerm);
+                if (!matchSearch) return false;
+
+                if (filterCat === 'all') return true;
+                if (filterCat === 'custom') return f.custom;
+                if (filterCat === 'fav') return f.fav;
+                return f.cat === filterCat;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 text-zinc-500 text-sm">
+                        Không tìm thấy món nào phù hợp. Thử thêm món mới ở khung phía trên nhé!
+                    </div>
+                `;
+                return;
+            }
+
+            const sectionsOrder = [
+                { id: 'an_ngay', title: '☀️ Section 1: Ăn Ngày (Bữa Sáng & Bữa Trưa)', bg: 'bg-amber-500/5 border-amber-500/20' },
+                { id: 'an_toi', title: '🌙 Section 2: Ăn Tối (Bữa Tối, Buffet & Đêm)', bg: 'bg-indigo-500/5 border-indigo-500/20' },
+                { id: 'trang_mieng', title: '🍨 Section 3: Tráng Miệng & Ăn Vặt', bg: 'bg-rose-500/5 border-rose-500/20' }
+            ];
+
+            let html = '';
+            sectionsOrder.forEach(sec => {
+                const items = filtered.filter(f => f.cat === sec.id);
+                if (items.length === 0) return;
+
+                html += `
+                    <div class="rounded-2xl border p-3.5 ${sec.bg}">
+                        <div class="flex items-center justify-between mb-2.5 px-1">
+                            <h4 class="font-display font-bold text-xs sm:text-sm text-zinc-200">${sec.title}</h4>
+                            <span class="text-[11px] font-bold text-zinc-400 bg-zinc-900 border border-zinc-800 px-2.5 py-0.5 rounded-full">${items.length} món</span>
+                        </div>
+                        <div class="space-y-1.5">
+                            ${items.map(item => `
+                                <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-zinc-900/95 border ${item.active ? 'border-zinc-800' : 'border-zinc-800/50 opacity-50'}">
+                                    <label class="flex items-center gap-2.5 flex-1 min-w-0 cursor-pointer select-none">
+                                        <input type="checkbox" ${item.active ? 'checked' : ''} onchange="toggleFoodActive('${item.id}')" class="w-4 h-4 rounded accent-brand-500 cursor-pointer shrink-0">
+                                        <span class="text-lg shrink-0">${item.emoji}</span>
+                                        <span class="text-xs sm:text-sm font-semibold text-zinc-200 truncate ${!item.active ? 'line-through text-zinc-500' : ''}">${item.name}</span>
+                                        ${item.custom ? '<span class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-brand-500/15 border border-brand-500/30 text-brand-400">Tự thêm</span>' : ''}
+                                    </label>
+
+                                    <div class="flex items-center gap-1 shrink-0">
+                                        ${item.custom ? `
+                                            <select onchange="changeFoodSection('${item.id}', this.value)" class="text-[11px] font-semibold bg-zinc-800 border border-zinc-700 rounded-lg px-1.5 py-1 text-zinc-300 outline-none" title="Chuyển Section">
+                                                <option value="an_ngay" ${item.cat === 'an_ngay' ? 'selected' : ''}>☀️ Ngày</option>
+                                                <option value="an_toi" ${item.cat === 'an_toi' ? 'selected' : ''}>🌙 Tối</option>
+                                                <option value="trang_mieng" ${item.cat === 'trang_mieng' ? 'selected' : ''}>🍨 Tráng miệng</option>
+                                            </select>
+                                        ` : ''}
+                                        <button onclick="toggleFoodFavInList('${item.id}')" class="p-1.5 rounded-lg hover:bg-rose-500/15 transition ${item.fav ? 'text-rose-500' : 'text-zinc-600'}" title="Yêu thích">
+                                            <i data-lucide="heart" class="w-4 h-4 ${item.fav ? 'fill-rose-500' : ''}"></i>
+                                        </button>
+                                        ${item.custom ? `
+                                            <button onclick="deleteCustomFood('${item.id}')" class="p-1.5 rounded-lg hover:bg-rose-500/15 text-zinc-500 hover:text-rose-400 transition" title="Xóa món tự thêm">
+                                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                            </button>
+                                        ` : ''}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+            if (window.lucide) lucide.createIcons();
+        }
+
+        // =========================================================================
+        // 8. KHỞI TẠO ỨNG DỤNG KHI TẢI TRANG
+        // =========================================================================
+        async function bootCloudSync() {
+            if (!navigator.onLine) return;
+            if (!window.CloudSyncEngine) return;
+            const ready = await window.CloudSyncEngine.init();
+            if (!ready) return;
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const roomFromUrl = (urlParams.get('room') || '').toUpperCase().trim().replace(/[^A-Z0-9]/g, '');
+
+            if (roomFromUrl && roomFromUrl.length >= 4) {
+                const exists = await window.CloudSyncEngine.checkRoomExists(roomFromUrl);
+                if (exists) {
+                    currentRoomCode = roomFromUrl;
+                    localStorage.setItem(STORAGE_KEY_ROOM, currentRoomCode);
+                    showToast(`Đã tự động kết nối vào phòng chung ${currentRoomCode} 💕`, 'success');
+                }
+            }
+
+            if (currentRoomCode) {
+                updateSyncUIState();
+                window.CloudSyncEngine.subscribeRoom(currentRoomCode, applyRemoteRoomData);
+            }
+        }
+
+        window.addEventListener('cloud-engine-loaded', bootCloudSync);
+
+        window.addEventListener('DOMContentLoaded', () => {
+            registerPwaServiceWorker();
+            updateNetworkStatusUI(false);
+            initHtmlAudioBank();
+            loadData();
+            renderCategoryPills();
+            renderHistory();
+            updateSyncUIState();
+            if (window.lucide) lucide.createIcons();
+            if (window.CloudSyncEngine && !window.CloudSyncEngine.isReady) {
+                bootCloudSync();
+            }
+        });
+    </script>
+</body>
+</html>
